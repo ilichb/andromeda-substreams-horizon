@@ -1,34 +1,35 @@
 # andromeda-substreams-horizon
 
-Prototipo **Rust/Substreams** de la Fase 1 del Core Grant de Andromeda Core a The
-Graph Horizon: indexa eventos de gobernanza **reales** del Governor de Arbitrum DAO
-(`ProposalCreated`, `VoteCast`) y los normaliza en `CanonicalEvent` (Protobuf) para
-alimentar el motor **AVIP determinista** en Rust, con aritmética de punto fijo.
+Rust/Substreams prototype for **Phase 1** of Andromeda Core's Core Grant to The Graph
+Horizon: it indexes **real** governance events from the Arbitrum DAO Governor
+(`ProposalCreated`, `VoteCast`) and normalizes them into `CanonicalEvent` (Protobuf) to
+feed the deterministic **AVIP engine** in Rust, using fixed-point arithmetic.
 
-## Estado
+## Status
 
-- **Incremento 1 (completado)**: esquema `CanonicalEvent`, ABI del Governor, manifiesto
-  `substreams.yaml`, generación de protobuf y bindings, `substreams build`/`pack` OK.
-- **Próximos incrementos**: módulo `map_events` (WASM) y motor AVIP en punto fijo.
+- **Increment 1 (complete)**: `CanonicalEvent` schema, Governor ABI, `substreams.yaml`
+  manifest, protobuf and bindings generation, `substreams build`/`pack` OK.
+- **Next increments**: `map_events` module (WASM) and the fixed-point AVIP engine.
 
-## Requisitos
+## Requirements
 
-- CLI `substreams` v1.21+ (`~/.local/bin`)
-- CLI `buf` (requerido por `substreams build`)
-- Rust toolchain con target `wasm32-unknown-unknown`
+- Substreams CLI v1.21+ (`~/.local/bin`)
+- `buf` CLI (required by `substreams build`)
+- Rust toolchain with the `wasm32-unknown-unknown` target
 
 ## Build
 
 ```bash
 cargo build --release --target wasm32-unknown-unknown
-substreams build      # valida manifiesto + protobufs + binario, genera .spkg
-substreams pack       # empaqueta andromeda-substreams-horizon-v0.1.0.spkg
+substreams build      # validates manifest + protobufs + binary, generates .spkg
+substreams pack       # packages andromeda-substreams-horizon-v0.1.0.spkg
 ```
 
-## Nota de red
+## Network note
 
-Este prototipo indexa exclusivamente **Arbitrum One (mainnet)**, en modo solo lectura.
-No se usa Arbitrum Sepolia ni ningún camino de testnet: Substreams solo lee eventos, no
-envía transacciones, y el Governor real del DAO de Arbitrum no existe en Sepolia. El
-`initialBlock: 72813216` en `substreams.yaml` corresponde al día del deploy/airdrop en
-Arbitrum One.
+This prototype indexes **exclusively Arbitrum One (mainnet)**, in read-only mode.
+Arbitrum Sepolia and any testnet path are not used: Substreams only reads events and does
+not send transactions, and the real Arbitrum DAO Governor does not exist on Sepolia. The
+`initialBlock: 72813216` in `substreams.yaml` corresponds to the day of the
+deploy/airdrop on Arbitrum One.
+
