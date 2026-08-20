@@ -1,0 +1,28 @@
+[package]
+name = "andromeda-substreams-horizon"
+version = "0.1.0"
+edition = "2021"
+description = "Prototipo Substreams + motor AVIP determinista en Rust (punto fijo) sobre gobernanza de Arbitrum DAO — Fase 1 Core Grant The Graph Horizon"
+license = "MIT OR Apache-2.0"
+rust-version = "1.60"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+substreams = "0.7.6"
+substreams-ethereum = "0.11.1"
+ethabi = "17"
+prost = "0.13"
+fixed = "1.31"
+hex = "0.4"
+
+[build-dependencies]
+prost-build = "0.13"
+substreams-ethereum-abigen = "0.11.1"
+
+# Perfil de release optimizado para WASM (recomendado por el template de Substreams)
+[profile.release]
+panic = "abort"
+lto = true
+opt-level = "s"

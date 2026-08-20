@@ -1,0 +1,35 @@
+// CanonicalEvent — esquema base del paper AVIP (Andromeda Core) adaptado a
+// EVM/Arbitrum para la Fase 1 del Core Grant de The Graph Horizon.
+//
+// Adaptaciones documentadas con respecto al esquema original de la propuesta:
+//  - `EventMetadata.vote_weight` es `string` (decimal ASCII) en vez de `uint64`:
+//    el peso de voto del token ARB (~1e26..1e28 wei) desborda uint64 (máx 1.8e19).
+//  - `CanonicalEvents` es el mensaje contenedor de salida del módulo `map`:
+//    los módulos map de Substreams devuelven un único mensaje, no un `repeated`.
+
+syntax = "proto3";
+
+package andromeda.avip.v1;
+
+message CanonicalEvent {
+  string chain = 1;             // "arbitrum-one" | "arbitrum-sepolia"
+  string tx_hash = 2;           // 0x...
+  uint64 block_number = 3;      // equivalente EVM al block_slot del paper
+  uint64 block_timestamp = 4;   // Unix timestamp del bloque — CRÍTICO, alimenta el decay AVIP
+  string wallet = 5;            // formato: did:andromeda:evm:0x...
+  string action = 6;            // "governance.propose" | "governance.vote"
+  EventMetadata metadata = 7;
+}
+
+message EventMetadata {
+  string proposal_id = 1;       // uint256 en 0x-hex (decimal convierte mal en otros clientes)
+  string vote_weight = 2;       // peso del voto en wei, decimal ASCII (uint256) — ver nota arriba
+  string outcome = 3;           // "for" | "against" | "abstain" | "" (vacío si es propuesta)
+  string contract_address = 4;  // 0x... del contrato Governor que emitió el evento
+  uint32 log_index = 5;
+}
+
+// Contenedor de salida del módulo `map_events`.
+message CanonicalEvents {
+  repeated CanonicalEvent events = 1;
+}

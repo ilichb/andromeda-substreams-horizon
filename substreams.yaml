@@ -1,0 +1,30 @@
+specVersion: v0.1.0
+
+package:
+  name: andromeda_substreams_horizon
+  version: v0.1.0
+  url: https://github.com/ilichb/andromeda-substreams-horizon
+  description: >-
+    Substreams que indexa eventos de gobernanza del Governor de Arbitrum DAO
+    (ProposalCreated, VoteCast) como CanonicalEvents para el motor AVIP
+    determinista en Rust (aritmética de punto fijo). Fase 1 Core Grant The Graph Horizon.
+
+protobuf:
+  files:
+    - canonical_event.proto
+  importPaths:
+    - ./proto
+
+binaries:
+  default:
+    type: wasm/rust-v1
+    file: ./target/wasm32-unknown-unknown/release/andromeda_substreams_horizon.wasm
+
+modules:
+  - name: map_events
+    kind: map
+    initialBlock: 72813216
+    inputs:
+      - source: sf.ethereum.type.v2.Block
+    output:
+      type: proto:andromeda.avip.v1.CanonicalEvents

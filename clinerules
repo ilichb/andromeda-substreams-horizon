@@ -1,0 +1,52 @@
+# Reglas del proyecto — andromeda-substreams-horizon
+
+Estas reglas se cargan automáticamente en cada sesión. Léelas antes de tomar cualquier acción. Si algo aquí contradice lo que crees que se te pidió en el chat, estas reglas ganan salvo instrucción explícita en contrario de Ilich.
+
+## 0. Contexto rápido (para no depender de memoria de sesiones anteriores)
+
+Este repo es un prototipo Rust/Substreams para una propuesta de grant de Andromeda Core a The Graph Horizon (Fase 1: esquema `CanonicalEvent` + módulo Substreams + motor AVIP determinista en Rust, sobre gobernanza real de Arbitrum DAO). El documento **`implementation_plan_graph_horizon_fase1.md`** en la raíz de este repo es la fuente de verdad del alcance, la arquitectura y las decisiones técnicas ya tomadas. Léelo completo antes de escribir cualquier código si no lo has hecho en esta sesión.
+
+## 1. Aislamiento — la regla más importante
+
+- Este repo (`andromeda-substreams-horizon`) es Rust/Substreams, **desde cero, sin relación de git con ningún otro repo**.
+- **NUNCA** clones, hagas fetch, merge, ni ejecutes comandos de git contra `coreV` (a veces referenciado como `andromeda-core1`) desde esta sesión. Ese repo corre en producción real (incluye el FES Pilot de Rootstock, en uso activo). No lo toques bajo ninguna circunstancia, ni siquiera en modo lectura, salvo que Ilich lo pida explícitamente y en una sesión aparte.
+- Si en algún punto te encuentras dentro de una carpeta que no es este repo, o un `git remote -v` muestra un remoto que no es `andromeda-substreams-horizon`, **detente inmediatamente** y confírmalo con Ilich antes de continuar.
+- No asumas cuál es la rama por defecto ni el remoto correcto — verifica con `pwd` y `git remote -v` antes de cualquier `push`, `push --force`, o `push --delete`.
+
+## 2. Flujo de trabajo obligatorio
+
+- **Siempre en modo Plan primero.** Presenta el plan de lo que vas a hacer y espera aprobación explícita de Ilich antes de pasar a modo Act — no asumas luz verde por defecto, incluso si la tarea parece simple.
+- Trabaja en **incrementos pequeños y verificables**, no en tareas grandes de un jalón. Ejemplo: el `.proto` y el `substreams.yaml` son un paso; el motor AVIP en Rust es otro paso separado; no los mezcles en una sola entrega sin checkpoint intermedio.
+- Al terminar cada incremento, indica claramente qué archivos creaste o modificaste y por qué, antes de seguir al siguiente paso.
+- No agregues alcance que nadie pidió (una función extra, una dependencia extra, una "mejora" no solicitada) sin señalarlo explícitamente primero y esperar confirmación.
+
+## 3. Verificación obligatoria — no asumas, comprueba
+
+Antes de afirmar cualquiera de estas cosas como hecho, verifícalo con una herramienta real (no lo generes de memoria/entrenamiento):
+
+- Direcciones de contratos on-chain (verifica con `eth_getCode` o el explorador correspondiente que el contrato exista en la red que dices).
+- Capacidades reales de un crate de Rust (qué métodos expone, si es `no_std`/compatible con `wasm32-unknown-unknown`, qué versión es estable vs. alpha) — revisa la documentación real (docs.rs, el código fuente del crate), no lo asumas por el nombre o por conocimiento general.
+- Endpoints de red (Firehose, RPC) — confirma que respondan antes de asumir que están disponibles.
+- Cualquier afirmación que vaya a determinar una decisión de arquitectura (qué librería usar, qué red usar, qué contrato indexar).
+
+Si no puedes verificar algo con las herramientas que tienes, dilo explícitamente en vez de presentarlo como confirmado.
+
+## 4. Restricciones técnicas del proyecto (no negociables sin aprobación de Ilich)
+
+- **Nunca uses punto flotante (`f32`/`f64`) para el cálculo del TrustScore.** Todo el motor AVIP usa aritmética de punto fijo. El determinismo bit-a-bit entre nodos es un requisito duro del sistema de disputas de Graph Horizon, no una preferencia de estilo.
+- El target de compilación es **`wasm32-unknown-unknown`**. Cualquier dependencia nueva debe confirmarse compatible con ese target antes de agregarse (ver regla 3).
+- La cadena objetivo de este prototipo es **Arbitrum** (One y/o Sepolia, ver `implementation_plan_graph_horizon_fase1.md` sección 6.2 y 9 para la decisión de red vigente). **Nunca** propongas ni implementes nada sobre Rootstock/RSK en este repo — no tiene soporte Firehose nativo y es una cadena completamente fuera de alcance aquí.
+- Los valores `technical`, `governance`, `community` deben estar garantizados programáticamente en el rango `[0, 100]` — clamp explícito, no "debería quedar así por construcción".
+- El decay temporal (asimétrico, λ_pos=0.001 / λ_neg=0.003) debe quedar **realmente activo**, usando `block_timestamp` del `CanonicalEvent`. No repliques el bug de la versión TypeScript de referencia donde el decay nunca se invoca — corrígelo, no lo copies tal cual (ver sección 6.7 del plan).
+- No cambies de librería de punto fijo, de red, ni de contrato objetivo sin señalarlo explícitamente y esperar confirmación — estas son decisiones ya discutidas con Ilich, no tuyas para revisar unilateralmente.
+
+## 5. Si algo no cuadra
+
+Si descubres que algo en `implementation_plan_graph_horizon_fase1.md` no es viable, está desactualizado, o contradice lo que encuentras en el código o en la red real — **para y repórtalo con evidencia concreta** (qué verificaste, qué encontraste, qué opciones hay). No improvises una solución alternativa ni cambies el rumbo técnico por tu cuenta. Un cambio de rumbo grande se confirma con Ilich, no se asume.
+
+## 6. Prohibiciones explícitas
+
+- No hagas `git push --force` bajo ninguna circunstancia sin confirmación explícita.
+- No borres ramas, tags, ni releases sin confirmación explícita.
+- No agregues ni modifiques archivos de configuración de CI/CD sin señalarlo primero.
+- No expongas ni pidas claves privadas (wallets, API keys) salvo que Ilich las provea explícitamente para un propósito puntual ya acordado.
