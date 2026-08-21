@@ -9,7 +9,14 @@ feed the deterministic **AVIP engine** in Rust, using fixed-point arithmetic.
 
 - **Increment 1 (complete)**: `CanonicalEvent` schema, Governor ABI, `substreams.yaml`
   manifest, protobuf and bindings generation, `substreams build`/`pack` OK.
-- **Next increments**: `map_events` module (WASM) and the fixed-point AVIP engine.
+- **Increment 2 (complete)**: `map_events` module (decodes real `ProposalCreated`/
+  `VoteCast` from the Arbitrum DAO Governors) and the fixed-point AVIP engine with the
+  decay bug corrected, plus the Arbitrum normalizer. **22 tests pass**, including
+  direct tests for the log-decoding layer (`canonical_event`, `map_events`) with
+  synthetic logs encoded via `ethabi` (same encoding as the real contracts), and the
+  `uint256` high-bit edge case for `proposal_id`. Builds to `wasm32-unknown-unknown`;
+  `substreams build`/`pack` OK.
+- **Next increment**: end-to-end run against a real historical block of the Arbitrum DAO.
 
 ## Requirements
 

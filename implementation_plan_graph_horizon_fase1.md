@@ -296,7 +296,8 @@ Elige un tipo con suficiente precisión fraccional para que el resultado final, 
 
 Si en el camino `fixed`+`cordic` da problemas de compilación bajo `wasm32-unknown-unknown`, la alternativa de respaldo es **`substrate-fixed`** (fork de `fixed` hecho para runtimes de Substrate/Polkadot, con `exp`/`log`/`pow` ya integrados) — pero empieza con `fixed`+`cordic` como plan principal.
 
-> **Nota de implementación (2026-08-20):** se usó `fixed` **1.31.0** (última 1.x estable, MIT/Apache-2.0, `no_std`, incluye `exp`/`ln`/`log2`/`sqrt` deterministas). Se **omitó `cordic`**: es BSD-3-Clause, sin mantenimiento desde 2021, no provee `ln`/`log2` (solo exp/trig), y `fixed` 1.x ya implementa `exp`/`ln`/`log2`. Menos dependencias = mejor para auditoría. Respaldo confirmado disponible: `substrate-fixed` 0.6.0 (MIT/Apache-2.0).
+> **Nota de implementación (2026-08-20, actualizada 2026-08-21):** hallazgo con evidencia — `fixed` 1.31.0 **no expone** `exp`/`ln`/`log2` fraccionales (solo `int_log2` entero) y `cordic` 0.1.5 solo trae `exp`/trig, sin `ln`/`log2`; por lo tanto la combinación principal del plan no puede calcular el decay ni la entropía de Shannon. Se aplicó el **respaldo que este mismo plan documenta: `substrate-fixed` 0.6.0** (MIT/Apache-2.0, `no_std`, fork de `fixed` con `transcendental::{exp, ln, log2, pow}` integrados y usados en runtimes de Substrate). La API es la de `fixed` 0.5.x (`FixedI64<U40>`, `from_num`, `round`, `to_bits`). Verificado: compila a `wasm32-unknown-unknown` y los sanity tests contra el TS pasan.
+
 
 ### 6.7 El bug de decay que DEBES corregir, no portar
 

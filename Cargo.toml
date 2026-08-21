@@ -7,19 +7,24 @@ license = "MIT OR Apache-2.0"
 rust-version = "1.60"
 
 [lib]
-crate-type = ["cdylib"]
+crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 substreams = "0.7.6"
 substreams-ethereum = "0.11.1"
 ethabi = "17"
 prost = "0.13"
-fixed = "1.31"
+# Librería de punto fijo (respaldo del plan, sección 6.6): substrate-fixed es el fork
+# de `fixed` con exp/ln/log2/pow integrados (fixed 1.31 no expone exp/ln/log2).
+substrate-fixed = "0.6"
 hex = "0.4"
 
 [build-dependencies]
 prost-build = "0.13"
 substreams-ethereum-abigen = "0.11.1"
+
+[dev-dependencies]
+prost-types = "0.13"
 
 # Perfil de release optimizado para WASM (recomendado por el template de Substreams)
 [profile.release]
