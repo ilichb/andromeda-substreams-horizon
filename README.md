@@ -16,7 +16,12 @@ feed the deterministic **AVIP engine** in Rust, using fixed-point arithmetic.
   synthetic logs encoded via `ethabi` (same encoding as the real contracts), and the
   `uint256` high-bit edge case for `proposal_id`. Builds to `wasm32-unknown-unknown`;
   `substreams build`/`pack` OK.
-- **Next increment**: end-to-end run against a real historical block of the Arbitrum DAO.
+- **Increment 3 (complete — end-to-end on real data)**: `substreams run` against
+  **Arbitrum One** (Pinax endpoint) on the first on-chain proposal of the Core Governor:
+  block **72,951,811** (`ProposalCreated`) and block **75,452,638** (`VoteCast`), both
+  decoded into real `CanonicalEvent`s. `AVIPScore` computed with the fixed-point engine
+  (`examples/avip_demo`), showing the corrected temporal decay (real timestamps).
+  Full evidence in `docs/FASE1_REPORT.md`.
 
 ## Requirements
 

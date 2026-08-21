@@ -53,7 +53,80 @@ Red: **Arbitrum One (mainnet), solo lectura** — decisión registrada en
 - No se indexan `Transfer`s de ARB (stake/community) — señal pendiente, sección 6.2
   del plan ("opcional si el tiempo alcanza").
 
-## Evidencia de la corrida end-to-end (Incremento 3)
+## Evidencia de la corrida end-to-end (Incremento 3 — 2026-08-21)
 
-_Pendiente: se documentará aquí el bloque histórico real de Arbitrum DAO usado, los
-`CanonicalEvent`s resultantes y el `AVIPScore` calculado._
+### Bloque histórico real usado
+
+Primera propuesta on-chain del **Core Governor de Arbitrum DAO**
+(`0xf07DeD9dC292157749B6Fd268E37DF6EA38395B9`), en **Arbitrum One**:
+
+| Dato | Valor |
+|---|---|
+| Bloque | **72,951,811** (días después del deploy del Governor, 23-mar-2023) |
+| `block_timestamp` | 1,679,605,512 |
+| `proposal_id` | `0x857945cfc24b65bc2a56203fb294e752c38f63a95c66a8c03a005218765544e3` |
+| proposer | `0xf07210273de1ad682650f8e283cbc98778b16652` |
+| tx | `0x91226f5bfad5d1c0911ed590287734241f6b3101d8b60970911987dfa74fe37e` |
+
+Voto real de esa propuesta (bloque **75,452,638**, voter
+`0x625021be5903cde8a394e02ea8d597d5054c02fc`, support `against`, peso
+`5,350,396,223,639,863,929,795` wei ≈ 5,350 ARB). Se detectaron **2,906 votos** para
+esta propuesta en el rango ~74.95M–75.45M (vía `eth_getLogs`).
+
+### `substreams run` contra Arbitrum One (endpoint Pinax, con API key)
+
+Comando: `substreams run -e arbone.substreams.pinax.network:443 <spkg> map_events -s 72951811 -t 72951812 -o json`
+
+`CanonicalEvent` resultante (real, decodificado por `map_events`):
+
+```json
+{
+  "chain": "arbitrum-one",
+  "txHash": "0x91226f5bfad5d1c0911ed590287734241f6b3101d8b60970911987dfa74fe37e",
+  "blockNumber": "72951811",
+  "blockTimestamp": "1679605512",
+  "wallet": "did:andromeda:evm:0xf07210273de1ad682650f8e283cbc98778b16652",
+  "action": "governance.propose",
+  "metadata": {
+    "proposalId": "0x857945cfc24b65bc2a56203fb294e752c38f63a95c66a8c03a005218765544e3",
+    "contractAddress": "0xf07ded9dc292157749b6fd268e37df6ea38395b9"
+  }
+}
+```
+
+`CanonicalEvent` del voto (bloque 75,452,638):
+
+```json
+{
+  "chain": "arbitrum-one",
+  "txHash": "0x6378bb749d45bec4d8bdf54034d42299267b0bfff4f6943fec4aa8e9637ed417",
+  "blockNumber": "75452638",
+  "blockTimestamp": "1680230617",
+  "wallet": "did:andromeda:evm:0x625021be5903cde8a394e02ea8d597d5054c02fc",
+  "action": "governance.vote",
+  "metadata": {
+    "proposalId": "0x857945cfc24b65bc2a56203fb294e752c38f63a95c66a8c03a005218765544e3",
+    "voteWeight": "5350396223639863929795",
+    "outcome": "against",
+    "contractAddress": "0xf07ded9dc292157749b6fd268e37df6ea38395b9"
+  }
+}
+```
+
+### `AVIPScore` calculado con el motor Rust (punto fijo)
+
+Ejecutable: `cargo run --example avip_demo`. Inputs normalizados desde los eventos
+reales (1 propuesta / 1 voto).
+
+| Wallet | Evaluación | total | technical | governance | community | confianza |
+|---|---|---|---|---|---|---|
+| proposer `0xf072…` | en el evento (t=0) | 15.06 | 25.00 | 20.00 | 0.00 | 0.3797 |
+| proposer `0xf072…` | hoy (~1,140 días) | **4.82** | 8.00 | 6.40 | 0.00 | 0.3797 |
+| votante `0x625021…` | en el evento (t=0) | 3.59 | 5.00 | 5.00 | 4.00 | 0.1610 |
+| votante `0x625021…` | hoy (~1,130 días) | **1.16** | 1.61 | 1.61 | 1.29 | 0.1610 |
+
+> El motor TypeScript de referencia (con el bug de la sección 6.7) devolvería siempre
+> la fila "t=0": nunca aplica el decay. En este prototipo el decay temporal está
+> **realmente activo**, lo que reduce el score de forma monótona según la antigüedad
+> del evento.
+
