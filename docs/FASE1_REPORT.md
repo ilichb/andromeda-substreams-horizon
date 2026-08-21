@@ -115,15 +115,26 @@ Comando: `substreams run -e arbone.substreams.pinax.network:443 <spkg> map_event
 
 ### `AVIPScore` calculado con el motor Rust (punto fijo)
 
-Ejecutable: `cargo run --example avip_demo`. Inputs normalizados desde los eventos
-reales (1 propuesta / 1 voto).
+Ejecutable: `cargo run --example avip_demo`. El demo reconstruye los `CanonicalEvent`s
+**reales** capturados en la corrida y los pasa por `ArbitrumNormalizer::normalize`
+(no hay inputs tecleados a mano). Inputs normalizados resultantes:
+
+| Wallet | Input normalizado (tech/gov/com/verified/milestones) |
+|---|---|
+| proposer `0xf072…` | 25 / 20 / **10** / 1 / 1 |
+| votante `0x625021…` | 5 / 5 / 4 / 1 / 0 |
 
 | Wallet | Evaluación | total | technical | governance | community | confianza |
 |---|---|---|---|---|---|---|
-| proposer `0xf072…` | en el evento (t=0) | 15.06 | 25.00 | 20.00 | 0.00 | 0.3797 |
-| proposer `0xf072…` | hoy (~1,140 días) | **4.82** | 8.00 | 6.40 | 0.00 | 0.3797 |
+| proposer `0xf072…` | en el evento (t=0) | 16.10 | 25.00 | 20.00 | 10.00 | 0.2843 |
+| proposer `0xf072…` | hoy (~1,140 días) | **5.15** | 8.00 | 6.40 | 3.20 | 0.2843 |
 | votante `0x625021…` | en el evento (t=0) | 3.59 | 5.00 | 5.00 | 4.00 | 0.1610 |
 | votante `0x625021…` | hoy (~1,130 días) | **1.16** | 1.61 | 1.61 | 1.29 | 0.1610 |
+
+> Corrección registrada (2026-08-21): una versión previa de este reporte tecleaba el
+> input del proposer a mano con `community=0`; el valor correcto según la fórmula del
+> normalizer es `community=10` (`min(0·4,60)+min(1·10,40)`). El demo ahora deriva los
+> inputs desde los `CanonicalEvent`s reales, eliminando esa clase de error.
 
 > El motor TypeScript de referencia (con el bug de la sección 6.7) devolvería siempre
 > la fila "t=0": nunca aplica el decay. En este prototipo el decay temporal está
