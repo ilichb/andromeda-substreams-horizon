@@ -5,23 +5,49 @@ Horizon: it indexes **real** governance events from the Arbitrum DAO Governor
 (`ProposalCreated`, `VoteCast`) and normalizes them into `CanonicalEvent` (Protobuf) to
 feed the deterministic **AVIP engine** in Rust, using fixed-point arithmetic.
 
-## Status
+## Phases / Roadmap
 
-- **Increment 1 (complete)**: `CanonicalEvent` schema, Governor ABI, `substreams.yaml`
-  manifest, protobuf and bindings generation, `substreams build`/`pack` OK.
-- **Increment 2 (complete)**: `map_events` module (decodes real `ProposalCreated`/
-  `VoteCast` from the Arbitrum DAO Governors) and the fixed-point AVIP engine with the
-  decay bug corrected, plus the Arbitrum normalizer. **22 tests pass**, including
-  direct tests for the log-decoding layer (`canonical_event`, `map_events`) with
-  synthetic logs encoded via `ethabi` (same encoding as the real contracts), and the
-  `uint256` high-bit edge case for `proposal_id`. Builds to `wasm32-unknown-unknown`;
-  `substreams build`/`pack` OK.
-- **Increment 3 (complete — end-to-end on real data)**: `substreams run` against
-  **Arbitrum One** (Pinax endpoint) on the first on-chain proposal of the Core Governor:
-  block **72,951,811** (`ProposalCreated`) and block **75,452,638** (`VoteCast`), both
-  decoded into real `CanonicalEvent`s. `AVIPScore` computed with the fixed-point engine
-  (`examples/avip_demo`), showing the corrected temporal decay (real timestamps).
-  Full evidence in `docs/FASE1_REPORT.md`.
+### Phase 1 — Codesign of Substreams (weeks 1–4) ✅ COMPLETE
+
+**Completed**
+
+- **Increment 1** — `CanonicalEvent` schema, Governor ABI, `substreams.yaml` manifest,
+  protobuf and bindings generation, `substreams build`/`pack` OK.
+- **Increment 2** — `map_events` module (decodes real `ProposalCreated`/`VoteCast` from
+  the Arbitrum DAO Governors) and the fixed-point AVIP engine with the **decay bug
+  corrected** (section 6.7 of the plan), plus the Arbitrum normalizer. **22 tests pass**,
+  including direct tests for the log-decoding layer with `ethabi` fixtures and the
+  `uint256` high-bit edge case. Builds to `wasm32-unknown-unknown`.
+- **Increment 3** — End-to-end run on **real Arbitrum One data** (`substreams run`,
+  Pinax endpoint): first on-chain proposal of the Core Governor, block **72,951,811**
+  (`ProposalCreated`) and block **75,452,638** (`VoteCast`), decoded into real
+  `CanonicalEvent`s. `AVIPScore` computed with the fixed-point engine
+  (`examples/avip_demo`, inputs derived from the real events through
+  `ArbitrumNormalizer::normalize`). Full evidence in `docs/FASE1_REPORT.md`.
+
+**Known limitations (Phase 1, deliberate)**
+
+- Asymmetric decay (`λ_neg = 0.003`) is implemented and tested at function level but
+  **not wired end-to-end**: `calculate_score` uses `λ_pos` for all dimensions (same as
+  the reference TypeScript engine). Needs a defined "negative event" signal.
+- The normalizer counts proposals/votes only; `vote_weight` and `outcome` are captured
+  in the `CanonicalEvent` but **not yet weighted** (planned for Phase 2).
+- ARB `Transfer` events (stake/community signal) are not indexed yet.
+- `substreams run` requires a Substreams API key (Pinax/StreamingFast) for Arbitrum One.
+
+### Phase 2 — AVIP Data Service (weeks 5–8) ⏳ NOT STARTED (out of scope for this repo)
+
+- Data Service on testnet, TAPv2 / PaymentsEscrow integration, canonical data model,
+  Graph Gateway distribution.
+
+### Phase 3 — Horizon Pilot (weeks 9–12) ⏳ NOT STARTED
+
+- Testing with 2–3 selected Indexers, dispute flow validation, determinism audits,
+  Merkle aggregator decentralization.
+
+### Phase 4 — Production & Trust Index (month 4+) ⏳ NOT STARTED
+
+- Mainnet deployment, Andromeda Trust Index on The Graph Explorer.
 
 ## Requirements
 
