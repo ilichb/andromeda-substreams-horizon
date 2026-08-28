@@ -204,3 +204,11 @@ El informe ajustado refleja fielmente el estado real del repositorio. Las correc
 * ✅ Se matiza la cifra de 2,906 eventos.
 
 La viabilidad de la Fase 2 sigue siendo del 100% para el Bloque A. Recomiendo iniciar el desarrollo de inmediato mientras se espera la respuesta de la Fundación. El Bloque B puede diseñarse en paralelo, y el Bloque C queda condicionado a hitos externos.  
+
+---
+
+## 8\\. ESTADO DE IMPLEMENTACIÓN (actualización 2026-08-28)
+
+* **Bloque A — COMPLETO**: A1 λ_neg cableado end-to-end · A2 ponderación por vote_weight · A3 crate andromeda-crypto (Merkle keccak256) + raíz Merkle por lote en map_events · A4 ProofOfService (proto) + firma ed25519 determinista · A5 pruebas (39/39 workspace). Todo compila a wasm32 y `substreams build`/`pack` OK.
+* **Bloque B — ENTREGADO COMO DISEÑO (sin despliegue)**: `docs/PHASE2_DESIGN.md` (arquitectura, contrato AVIPDataService.sol, flujo TAPv2 85/15, anclaje Merkle, riesgos GIP-0066) + esqueleto de referencia `contracts/AVIPDataService.sol`. Condicionado a la especificación final de GIP-0066.
+* **Bloque C — PENDIENTE**: requiere testnet Horizon, aprobación de la Fundación y auditoría externa ($8,000).

@@ -35,10 +35,15 @@ feed the deterministic **AVIP engine** in Rust, using fixed-point arithmetic.
 - ARB `Transfer` events (stake/community signal) are not indexed yet.
 - `substreams run` requires a Substreams API key (Pinax/StreamingFast) for Arbitrum One.
 
-### Phase 2 — AVIP Data Service (weeks 5–8) ⏳ NOT STARTED (out of scope for this repo)
+### Phase 2 — AVIP Data Service (weeks 5–8) 🔨 IN PROGRESS (design done; deployment blocked by GIP-0066)
 
-- Data Service on testnet, TAPv2 / PaymentsEscrow integration, canonical data model,
-  Graph Gateway distribution.
+- **Block A (complete)**: `λ_neg` wired end-to-end, `vote_weight` weighting, crate
+  `andromeda-crypto` (Merkle keccak256 + ed25519 signing), Merkle batch root in
+  `map_events`, `ProofOfService` (proto + deterministic signature). 39/39 workspace tests.
+- **Block B (design delivered, not deployed)**: `docs/PHASE2_DESIGN.md` +
+  `contracts/AVIPDataService.sol` (reference skeleton). Deployment requires the final
+  GIP-0066 specification from The Graph Foundation.
+- **Block C (pending)**: testnet Horizon, external audit ($8,000), dispute simulation.
 
 ### Phase 3 — Horizon Pilot (weeks 9–12) ⏳ NOT STARTED
 
