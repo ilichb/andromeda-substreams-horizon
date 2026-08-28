@@ -176,6 +176,56 @@ fn sanity_matches_typescript_reference() {
     assert!(approx(e.community, 36.19, 0.06));
 }
 
+// ── Fase 2 A1: decay asimétrico λ_neg ───────────────────────────────────────
+
+#[test]
+fn negative_votes_trigger_lambda_neg_on_governance_and_community() {
+    let eval_ts = 1_700_000_000u64;
+    // Mismo input; con votos en contra las dimensiones de gobernanza decaen 3× más rápido.
+    let clean = AVIPNormalizedInput::new(50, 50, 50, 2, 0);
+    let negative = clean.with_negative_votes(1);
+
+    // t = 365 días
+    let s_clean = ReputationEngine::calculate_score(&clean, eval_ts, eval_ts - 365 * 86_400);
+    let s_neg = ReputationEngine::calculate_score(&negative, eval_ts, eval_ts - 365 * 86_400);
+
+    // technical usa λ_pos en ambos casos (sin señal negativa técnica)
+    assert_eq!(s_clean.technical, s_neg.technical);
+
+    // governance y community decaen más con λ_neg que con λ_pos
+    assert!(
+        s_neg.governance < s_clean.governance,
+        "governance con votos en contra debe decaer más rápido (λ_neg)"
+    );
+    assert!(
+        s_neg.community < s_clean.community,
+        "community con votos en contra debe decaer más rápido (λ_neg)"
+    );
+
+    // Sanity numérico: 50 * exp(-0.003*365) ≈ 16.72 vs 50 * exp(-0.001*365) ≈ 34.71
+    assert!(approx(s_neg.governance, 16.72, 0.06));
+    assert!(approx(s_clean.governance, 34.71, 0.06));
+}
+
+#[test]
+fn determinism_with_negative_votes() {
+    let inp = AVIPNormalizedInput::new(60, 40, 30, 3, 1).with_negative_votes(2);
+    let s1 = ReputationEngine::calculate_score(&inp, 1_700_000_000, 1_650_000_000);
+    let s2 = ReputationEngine::calculate_score(&inp, 1_700_000_000, 1_650_000_000);
+    assert_eq!(s1.total.to_bits(), s2.total.to_bits());
+    assert_eq!(s1.governance.to_bits(), s2.governance.to_bits());
+    assert_eq!(s1.community.to_bits(), s2.community.to_bits());
+}
+
+#[test]
+fn negative_votes_respect_invariant_0_100() {
+    let inp = AVIPNormalizedInput::new(100, 100, 100, 10, 10).with_negative_votes(10);
+    let s = ReputationEngine::calculate_score(&inp, 1_700_000_000, 1_700_000_000);
+    for v in [s.total, s.technical, s.governance, s.community] {
+        assert!(v >= Q0 && v <= Q::from_num(100), "fuera de rango: {v}");
+    }
+}
+
 // ── days_between ────────────────────────────────────────────────────────────
 
 #[test]

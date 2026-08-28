@@ -16,6 +16,11 @@ use super::fixed_math::*;
 
 /// Input estándar del motor — replica `AVIPNormalizedInput`
 /// (`ecosystem-normalizer.interface.ts`). technical/governance/community en [0,100].
+///
+/// Fase 2 (Bloque A): se añadió `negative_votes` (votos "against") como señal de
+/// evento negativo para activar el decaimiento asimétrico `λ_neg` (A1). La
+/// ponderación por `vote_weight` se aplica en el normalizer (los scores de
+/// governance/community ya incluyen la magnitud del voto).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct AVIPNormalizedInput {
     pub technical: i64,
@@ -23,6 +28,8 @@ pub struct AVIPNormalizedInput {
     pub community: i64,
     pub verified_count: u64,
     pub total_milestones: u64,
+    /// Votos emitidos "against" (señal de evento negativo → `λ_neg`).
+    pub negative_votes: u64,
 }
 
 impl AVIPNormalizedInput {
@@ -39,7 +46,14 @@ impl AVIPNormalizedInput {
             community,
             verified_count,
             total_milestones,
+            negative_votes: 0,
         }
+    }
+
+    /// Establece el número de votos en contra (activa `λ_neg` si > 0).
+    pub fn with_negative_votes(mut self, n: u64) -> Self {
+        self.negative_votes = n;
+        self
     }
 }
 
@@ -73,11 +87,8 @@ impl ReputationEngine {
         Q::from_num(0.001)
     }
 
-    /// Constantes preservadas del Core Paper v3.1. Igual que la versión TS
-    /// (`LAMBDA_NEG`, `MIN_CONFIDENCE` se declaran pero el flujo actual solo usa
-    /// `λ_pos`), se mantienen para consistencia entre sistemas aunque no se
-    /// consuman hoy.
-    #[allow(dead_code)]
+    /// `λ_neg = 0.003` — decaimiento de eventos negativos (3× más rápido que λ_pos).
+    /// Usado en Fase 2 (A1) cuando `negative_votes > 0`.
     fn lambda_neg() -> Q {
         Q::from_num(0.003)
     }
@@ -124,7 +135,11 @@ impl ReputationEngine {
         let behavioral_confidence = Self::sigmoid(Q::from_num(2) - anomaly_rounded);
 
         // 2. Decay temporal CORREGIDO (sección 6.7): t real en días.
+        //    Fase 2 A1: si hay eventos negativos (votos "against"), governance y
+        //    community decaen con λ_neg (3× más rápido) — decay asimétrico real.
         let t_days = days_between(eval_ts, last_event_ts);
+        let has_negative = input.negative_votes > 0;
+
         let technical = clamp_100(Self::calculate_dimension_score(
             Q::from_num(input.technical),
             Self::lambda_pos(),
@@ -132,12 +147,12 @@ impl ReputationEngine {
         ));
         let governance = clamp_100(Self::calculate_dimension_score(
             Q::from_num(input.governance),
-            Self::lambda_pos(),
+            if has_negative { Self::lambda_neg() } else { Self::lambda_pos() },
             t_days,
         ));
         let community = clamp_100(Self::calculate_dimension_score(
             Q::from_num(input.community),
-            Self::lambda_pos(),
+            if has_negative { Self::lambda_neg() } else { Self::lambda_pos() },
             t_days,
         ));
 

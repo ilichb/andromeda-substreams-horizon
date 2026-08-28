@@ -22,12 +22,31 @@ fn event(action: &str, block_ts: u64, proposal_id: &str, wallet: &str) -> Canoni
         action: action.to_string(),
         metadata: Some(EventMetadata {
             proposal_id: proposal_id.to_string(),
-            vote_weight: "1000000000000000000000".to_string(),
+            vote_weight: "1000000000000000000000".to_string(), // 1,000 ARB
             outcome: if action == "governance.vote" {
                 "for".to_string()
             } else {
                 String::new()
             },
+            contract_address: "0xf07ded9dc292157749b6fd268e37df6ea38395b9".to_string(),
+            log_index: 0,
+        }),
+    }
+}
+
+/// Voto parametrizable (outcome y peso en wei) para tests de Fase 2 (A1/A2).
+fn vote_event(outcome: &str, weight_wei: &str, block_ts: u64, wallet: &str) -> CanonicalEvent {
+    CanonicalEvent {
+        chain: "arbitrum-one".to_string(),
+        tx_hash: "0xdeadbeef".to_string(),
+        block_number: 100_000_000,
+        block_timestamp: block_ts,
+        wallet: wallet.to_string(),
+        action: "governance.vote".to_string(),
+        metadata: Some(EventMetadata {
+            proposal_id: "0x1".to_string(),
+            vote_weight: weight_wei.to_string(),
+            outcome: outcome.to_string(),
             contract_address: "0xf07ded9dc292157749b6fd268e37df6ea38395b9".to_string(),
             log_index: 0,
         }),
@@ -54,15 +73,46 @@ fn normalizer_produces_expected_input() {
     let events = governance_fixture();
     let input = ArbitrumNormalizer::normalize(&events, WALLET);
 
-    // 2 propuestas + 4 votos de WALLET (los eventos de OTHER_WALLET se ignoran):
-    //   technical  = min(2*25,75) + min(4*5,25)  = 50 + 20   = 70
-    //   governance = min(2*20,60) + min(4*5,30)  + 10 (ambos) = 40 + 20 + 10 = 70
-    //   community  = min(4*4,60)  + min(2*10,40) = 16 + 20   = 36
+    // 2 propuestas + 4 votos de WALLET (1,000 ARB cada voto → total 4,000 ARB → peso=4):
+    //   technical  = min(2*25,75) + min(4*5,25)  = 50 + 20          = 70
+    //   governance = min(2*20,60) + min(4*5,30) + peso(4) + 10 ambos = 40+20+4+10 = 74
+    //   community  = min(4*4,60)  + min(2*10,40) + peso(4) = 16+20+4 = 40
     assert_eq!(input.technical, 70);
-    assert_eq!(input.governance, 70);
-    assert_eq!(input.community, 36);
+    assert_eq!(input.governance, 74);
+    assert_eq!(input.community, 40);
     assert_eq!(input.verified_count, 6);
     assert_eq!(input.total_milestones, 2);
+    assert_eq!(input.negative_votes, 0);
+}
+
+#[test]
+fn normalizer_weights_votes_and_counts_against() {
+    let events = vec![
+        vote_event("against", "20000000000000000000000", 1_684_000_000, WALLET), // 20,000 ARB
+        vote_event("against", "3000000000000000000000", 1_684_100_000, WALLET), // 3,000 ARB
+        vote_event("for", "999", 1_684_200_000, WALLET), // 0 ARB (peso insignificante)
+    ];
+    let input = ArbitrumNormalizer::normalize(&events, WALLET);
+
+    assert_eq!(input.negative_votes, 2, "2 votos against deben contarse");
+    // Peso total = 23,000 ARB → weight_signal = min(23, 30) = 23; votes = 3
+    assert_eq!(input.governance, 15 + 23, "governance = votos(15) + peso(23)");
+    assert_eq!(input.community, 12 + 23, "community = votos(12) + peso(23)");
+    assert_eq!(input.technical, 15, "technical = votos(15), no pondera por peso");
+}
+
+#[test]
+fn weighted_votes_increase_governance_score() {
+    // Mismo nº de votos, más peso → governance/community más altos (A2).
+    let light = vec![vote_event("for", "1000000000000000000000", 1_684_000_000, WALLET)]; // 1,000 ARB
+    let heavy = vec![vote_event("for", "1000000000000000000000000", 1_684_000_000, WALLET)]; // 1,000,000 ARB
+
+    let l = ArbitrumNormalizer::normalize(&light, WALLET);
+    let h = ArbitrumNormalizer::normalize(&heavy, WALLET);
+
+    assert!(h.governance > l.governance, "más peso debe subir governance");
+    assert!(h.community > l.community, "más peso debe subir community");
+    assert!(h.governance <= 100 && h.community <= 100, "invariante [0,100]");
 }
 
 #[test]

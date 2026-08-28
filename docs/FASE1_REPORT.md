@@ -128,8 +128,15 @@ Ejecutable: `cargo run --example avip_demo`. El demo reconstruye los `CanonicalE
 |---|---|---|---|---|---|---|
 | proposer `0xf072…` | en el evento (t=0) | 16.10 | 25.00 | 20.00 | 10.00 | 0.2843 |
 | proposer `0xf072…` | hoy (~1,140 días) | **5.15** | 8.00 | 6.40 | 3.20 | 0.2843 |
-| votante `0x625021…` | en el evento (t=0) | 3.59 | 5.00 | 5.00 | 4.00 | 0.1610 |
-| votante `0x625021…` | hoy (~1,130 días) | **1.16** | 1.61 | 1.61 | 1.29 | 0.1610 |
+| votante `0x625021…` | en el evento (t=0) | 5.54 | 5.00 | 10.00 | 9.00 | 0.1948 |
+| votante `0x625021…` | hoy (~1,130 días, **λ_neg activo**) | **0.73** | 1.61 | **0.34** | **0.30** | 0.1948 |
+
+> **Fase 2 (Bloque A1+A2, 2026-08-28):** el votante real emitió un voto "against" de
+> ~5,350 ARB → el normalizer ahora pondera (`governance=10, community=9`, peso de 5,350
+> ARB ≈ 5 puntos) y marca `negative_votes=1`, lo que activa el decaimiento `λ_neg`
+> (0.003, 3× más rápido) en governance/community: por eso caen a 0.34/0.30 mientras
+> technical (sin señal negativa) queda en 1.61. Antes de A1/A2 el votante daba 3.59 →
+> 1.16 sin distinción de peso ni de dirección del voto.
 
 > Corrección registrada (2026-08-21): una versión previa de este reporte tecleaba el
 > input del proposer a mano con `community=0`; el valor correcto según la fórmula del
