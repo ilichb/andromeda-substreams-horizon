@@ -2,8 +2,10 @@
 name = "andromeda-crypto"
 version = "0.1.0"
 edition = "2021"
-description = "Primitivas criptográficas del protocolo Andromeda: árbol Merkle keccak256 para anclaje verificable de TrustScores (Fase 2 A3)"
+description = "Primitivas criptográficas del protocolo Andromeda: árbol Merkle keccak256 y firma ed25519 para anclaje verificable de TrustScores (Fase 2 A3/A4)"
 license = "MIT OR Apache-2.0"
 
 [dependencies]
 sha3 = "0.10"
+# ed25519 (RFC 8032): firma determinista (sin RNG al firmar) — no_std/wasm32.
+ed25519-dalek = { version = "2", default-features = false, features = ["alloc"] }

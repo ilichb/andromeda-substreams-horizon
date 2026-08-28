@@ -122,6 +122,69 @@ pub fn verify(root: &[u8; 32], leaf: &[u8; 32], index: usize, proof: &[[u8; 32]]
     &current == root
 }
 
+/// Firma del Indexer (Fase 2 A4) — ed25519 (RFC 8032).
+///
+/// La firma ed25519 es **determinista**: el nonce se deriva del hash del mensaje y
+/// de la clave (no requiere RNG al firmar), lo que la hace adecuada para wasm32/
+/// no_std. La clave privada de prueba se deriva de una semilla fija (solo test/CI;
+/// en producción las claves viven en un HSM o enclave del Indexer).
+
+pub mod signing {
+    use alloc::string::ToString;
+    use ed25519_dalek::{Signature, Signer, SigningKey, VerifyingKey};
+
+    /// Longitud de una firma ed25519 (64 bytes).
+    pub const SIGNATURE_LEN: usize = 64;
+
+    /// Mensaje canónico firmado por el Indexer: `indexer_id:batch_root:timestamp`.
+    ///
+    /// Definido explícitamente para que el agregador/contrato recompute el mismo
+    /// mensaje al verificar (misma canonicalización en todos los nodos).
+    pub fn signing_message(indexer_id: &str, batch_root: &str, timestamp: u64) -> alloc::vec::Vec<u8> {
+        let mut m = alloc::vec::Vec::with_capacity(indexer_id.len() + batch_root.len() + 24);
+        m.extend_from_slice(indexer_id.as_bytes());
+        m.push(b':');
+        m.extend_from_slice(batch_root.as_bytes());
+        m.push(b':');
+        m.extend_from_slice(timestamp.to_string().as_bytes());
+        m
+    }
+
+    /// Clave de firma derivada de una semilla fija (test/CI).
+    pub fn test_signing_key(seed: &[u8; 32]) -> SigningKey {
+        SigningKey::from_bytes(seed)
+    }
+
+    /// Firma el `ProofOfService` (mensaje canónico) y devuelve los 64 bytes.
+    pub fn sign(indexer_id: &str, batch_root: &str, timestamp: u64, key: &SigningKey) -> [u8; SIGNATURE_LEN] {
+        let msg = signing_message(indexer_id, batch_root, timestamp);
+        key.sign(&msg).to_bytes()
+    }
+
+    /// Verifica la firma contra el mensaje canónico usando la clave pública (32 bytes).
+    pub fn verify(
+        indexer_id: &str,
+        batch_root: &str,
+        timestamp: u64,
+        signature: &[u8; SIGNATURE_LEN],
+        public_key: &[u8; 32],
+    ) -> bool {
+        let Ok(sig) = Signature::from_slice(signature) else {
+            return false;
+        };
+        let Ok(pk) = VerifyingKey::from_bytes(public_key) else {
+            return false;
+        };
+        let msg = signing_message(indexer_id, batch_root, timestamp);
+        pk.verify_strict(&msg, &sig).is_ok()
+    }
+
+    /// Clave pública (32 bytes) de una `SigningKey`.
+    pub fn public_key(key: &SigningKey) -> [u8; 32] {
+        key.verifying_key().to_bytes()
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -190,4 +253,47 @@ mod tests {
         assert_eq!(r1, r2);
         assert_eq!(r1, merkle_root(&leaves.clone()));
     }
+
+    // ── Firma ed25519 (Fase 2 A4) ───────────────────────────────────────────
+
+    #[test]
+    fn sign_and_verify_ok() {
+        let seed = [7u8; 32];
+        let key = signing::test_signing_key(&seed);
+        let pk = signing::public_key(&key);
+        let sig = signing::sign("did:andromeda:indexer:0xabc", "0xdeadbeef", 1_778_000_000, &key);
+        assert!(signing::verify("did:andromeda:indexer:0xabc", "0xdeadbeef", 1_778_000_000, &sig, &pk));
+    }
+
+    #[test]
+    fn tampered_message_fails() {
+        let seed = [7u8; 32];
+        let key = signing::test_signing_key(&seed);
+        let pk = signing::public_key(&key);
+        let sig = signing::sign("idx-1", "0xaaa", 100, &key);
+        // Mismo indexer/root pero timestamp distinto
+        assert!(!signing::verify("idx-1", "0xaaa", 101, &sig, &pk));
+        // Root distinto
+        assert!(!signing::verify("idx-1", "0xbbb", 100, &sig, &pk));
+        // Indexer distinto
+        assert!(!signing::verify("idx-2", "0xaaa", 100, &sig, &pk));
+    }
+
+    #[test]
+    fn wrong_key_fails() {
+        let key_a = signing::test_signing_key(&[1u8; 32]);
+        let key_b = signing::test_signing_key(&[2u8; 32]);
+        let pk_b = signing::public_key(&key_b);
+        let sig = signing::sign("idx", "0xroot", 100, &key_a);
+        assert!(!signing::verify("idx", "0xroot", 100, &sig, &pk_b));
+    }
+
+    #[test]
+    fn signature_is_deterministic() {
+        let key = signing::test_signing_key(&[9u8; 32]);
+        let s1 = signing::sign("idx", "0xroot", 100, &key);
+        let s2 = signing::sign("idx", "0xroot", 100, &key);
+        assert_eq!(s1, s2, "ed25519 (RFC 8032) debe firmar de forma determinista");
+    }
 }
+

@@ -29,9 +29,12 @@ message EventMetadata {
   uint32 log_index = 5;
 }
 
-// Contenedor de salida del módulo `map_events`.
+// Contenedor de salida del módulo `map_events`. `batch_merkle_root` es la raíz
+// Merkle (keccak256, crate andromeda-crypto) de las hojas = cada CanonicalEvent
+// serializado canónicamente (prost encode) — Fase 2 (Bloque A3).
 message CanonicalEvents {
   repeated CanonicalEvent events = 1;
+  string batch_merkle_root = 2; // 0x-hex de la raíz Merkle del lote
 }
 
 // ProofOfService — Fase 2 (Bloque A4): prueba firmada de que un Indexer sirvió

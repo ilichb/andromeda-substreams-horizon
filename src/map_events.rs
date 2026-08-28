@@ -46,7 +46,21 @@ fn map_events_impl(block: eth::Block) -> Result<CanonicalEvents, substreams::err
         }
     }
 
-    Ok(CanonicalEvents { events })
+    // Fase 2 (A3): raíz Merkle del lote. Hojas = cada CanonicalEvent serializado
+    // canónicamente (prost encode, orden de campos determinista). Verificable por
+    // cualquier Indexer/agregador con `andromeda-crypto`.
+    use prost::Message;
+    let mut leaves: Vec<[u8; 32]> = Vec::with_capacity(events.len());
+    for event in &events {
+        leaves.push(andromeda_crypto::leaf(&event.encode_to_vec()));
+    }
+    let root = andromeda_crypto::merkle_root(&leaves);
+    let batch_merkle_root = format!("0x{}", hex::encode(root));
+
+    Ok(CanonicalEvents {
+        events,
+        batch_merkle_root,
+    })
 }
 
 /// `map_events` — input `sf.ethereum.type.v2.Block`, output
@@ -76,6 +90,11 @@ mod tests {
 
         let out = map_events_impl(block).expect("map_events");
         assert_eq!(out.events.len(), 2);
+        assert!(
+            out.batch_merkle_root.starts_with("0x") && out.batch_merkle_root.len() == 66,
+            "batch_merkle_root debe ser 0x + 32 bytes hex, fue: {}",
+            out.batch_merkle_root
+        );
 
         let propose = &out.events[0];
         assert_eq!(propose.action, crate::canonical_event::ACTION_PROPOSE);
@@ -111,6 +130,33 @@ mod tests {
     fn map_events_empty_block_produces_empty_output() {
         let out = map_events_impl(eth::Block::default()).expect("map_events");
         assert!(out.events.is_empty());
+        // Árbol vacío → raíz documentada = 0x + 32 bytes cero
+        assert_eq!(out.batch_merkle_root, format!("0x{}", "00".repeat(32)));
+    }
+
+    #[test]
+    fn batch_merkle_root_is_deterministic_and_consistent() {
+        use prost::Message;
+        let block = block_with(
+            1_685_000_000,
+            vec![trx_with(
+                [0xaa; 32],
+                vec![proposal_log(TEST_ACTOR, "01"), vote_log(TEST_ACTOR, 1, 1, "1000")],
+            )],
+        );
+        let o1 = map_events_impl(block.clone()).expect("map");
+        let o2 = map_events_impl(block).expect("map");
+        assert_eq!(o1.batch_merkle_root, o2.batch_merkle_root, "root determinista");
+
+        // El root debe coincidir con el calculado manualmente con andromeda-crypto
+        // sobre la serialización canónica (prost) de cada CanonicalEvent.
+        let leaves: Vec<[u8; 32]> = o1
+            .events
+            .iter()
+            .map(|e| andromeda_crypto::leaf(&e.encode_to_vec()))
+            .collect();
+        let expected = andromeda_crypto::merkle_root(&leaves);
+        assert_eq!(o1.batch_merkle_root, format!("0x{}", hex::encode(expected)));
     }
 
     #[test]

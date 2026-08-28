@@ -22,6 +22,8 @@ prost = "0.13"
 # de `fixed` con exp/ln/log2/pow integrados (fixed 1.31 no expone exp/ln/log2).
 substrate-fixed = "0.6"
 hex = "0.4"
+# Criptografía del protocolo (Fase 2 A3/A4): Merkle keccak256 + firma ed25519.
+andromeda-crypto = { path = "crates/andromeda-crypto" }
 
 [build-dependencies]
 prost-build = "0.13"
