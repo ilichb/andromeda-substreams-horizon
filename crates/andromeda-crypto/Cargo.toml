@@ -1,0 +1,9 @@
+[package]
+name = "andromeda-crypto"
+version = "0.1.0"
+edition = "2021"
+description = "Primitivas criptográficas del protocolo Andromeda: árbol Merkle keccak256 para anclaje verificable de TrustScores (Fase 2 A3)"
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+sha3 = "0.10"

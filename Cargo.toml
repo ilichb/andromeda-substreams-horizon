@@ -6,6 +6,10 @@ description = "Prototipo Substreams + motor AVIP determinista en Rust (punto fij
 license = "MIT OR Apache-2.0"
 rust-version = "1.60"
 
+[workspace]
+members = ["crates/andromeda-crypto"]
+resolver = "2"
+
 [lib]
 crate-type = ["cdylib", "rlib"]
 

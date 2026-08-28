@@ -12,6 +12,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "andromeda-crypto"
+version = "0.1.0"
+dependencies = [
+ "sha3",
+]
+
+[[package]]
 name = "andromeda-substreams-horizon"
 version = "0.1.0"
 dependencies = [

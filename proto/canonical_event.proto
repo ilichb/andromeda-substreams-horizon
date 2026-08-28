@@ -33,3 +33,12 @@ message EventMetadata {
 message CanonicalEvents {
   repeated CanonicalEvent events = 1;
 }
+
+// ProofOfService — Fase 2 (Bloque A4): prueba firmada de que un Indexer sirvió
+// un lote de TrustScores anclado a una raíz Merkle (`andromeda-crypto`).
+message ProofOfService {
+  string indexer_id = 1;   // did/address del Indexer
+  string batch_root = 2;   // 0x-hex de la raíz Merkle del lote
+  uint64 timestamp = 3;    // Unix timestamp del lote
+  string signature = 4;    // firma del Indexer (hex, ed25519/secp256k1)
+}
