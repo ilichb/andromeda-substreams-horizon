@@ -1,72 +1,86 @@
 # andromeda-substreams-horizon
 
-Rust/Substreams prototype for **Phase 1** of Andromeda Core's Core Grant to The Graph
-Horizon: it indexes **real** governance events from the Arbitrum DAO Governor
-(`ProposalCreated`, `VoteCast`) and normalizes them into `CanonicalEvent` (Protobuf) to
-feed the deterministic **AVIP engine** in Rust, using fixed-point arithmetic.
+Cargo workspace with two crates + a reference Solidity contract for Andromeda Core ×
+The Graph Horizon:
+
+- **`andromeda-substreams-horizon`** — Substreams module that indexes **real** governance
+  events from the Arbitrum DAO Governor (`ProposalCreated`, `VoteCast`) as
+  `CanonicalEvent` (Protobuf), plus the deterministic **AVIP engine** in Rust
+  (fixed-point, bit-identical across machines) and the Arbitrum normalizer.
+- **`andromeda-crypto`** — `no_std`/wasm32 cryptography crate: Merkle tree keccak256
+  (domain-separated) and ed25519 signing.
+- **`contracts/`** — reference Solidity: `MerkleVerifier` (synchronized 1:1 with
+  `andromeda_crypto::verify`) and `AVIPDataService` (Phase 2 design, **not deployed**).
 
 ## Phases / Roadmap
 
 ### Phase 1 — Codesign of Substreams (weeks 1–4) ✅ COMPLETE
 
-**Completed**
+Schema, module and deterministic engine verified with **real Arbitrum One data**
+(first on-chain proposal, block **72,951,811**). Full evidence in `docs/FASE1_REPORT.md`.
+Known Phase-1 limitations (λ_neg not wired, no vote_weight weighting) were **resolved
+in Phase 2 Block A**.
 
-- **Increment 1** — `CanonicalEvent` schema, Governor ABI, `substreams.yaml` manifest,
-  protobuf and bindings generation, `substreams build`/`pack` OK.
-- **Increment 2** — `map_events` module (decodes real `ProposalCreated`/`VoteCast` from
-  the Arbitrum DAO Governors) and the fixed-point AVIP engine with the **decay bug
-  corrected** (section 6.7 of the plan), plus the Arbitrum normalizer. **22 tests pass**,
-  including direct tests for the log-decoding layer with `ethabi` fixtures and the
-  `uint256` high-bit edge case. Builds to `wasm32-unknown-unknown`.
-- **Increment 3** — End-to-end run on **real Arbitrum One data** (`substreams run`,
-  Pinax endpoint): first on-chain proposal of the Core Governor, block **72,951,811**
-  (`ProposalCreated`) and block **75,452,638** (`VoteCast`), decoded into real
-  `CanonicalEvent`s. `AVIPScore` computed with the fixed-point engine
-  (`examples/avip_demo`, inputs derived from the real events through
-  `ArbitrumNormalizer::normalize`). Full evidence in `docs/FASE1_REPORT.md`.
+### Phase 2 — AVIP Data Service (weeks 5–8) ✅ COMPLETE (Block A + Block B design); deployment blocked by GIP-0066
 
-**Known limitations (Phase 1, deliberate)**
-
-- Asymmetric decay (`λ_neg = 0.003`) is implemented and tested at function level but
-  **not wired end-to-end**: `calculate_score` uses `λ_pos` for all dimensions (same as
-  the reference TypeScript engine). Needs a defined "negative event" signal.
-- The normalizer counts proposals/votes only; `vote_weight` and `outcome` are captured
-  in the `CanonicalEvent` but **not yet weighted** (planned for Phase 2).
-- ARB `Transfer` events (stake/community signal) are not indexed yet.
-- `substreams run` requires a Substreams API key (Pinax/StreamingFast) for Arbitrum One.
-
-### Phase 2 — AVIP Data Service (weeks 5–8) 🔨 IN PROGRESS (design done; deployment blocked by GIP-0066)
-
-- **Block A (complete)**: `λ_neg` wired end-to-end, `vote_weight` weighting, crate
-  `andromeda-crypto` (Merkle keccak256 + ed25519 signing), Merkle batch root in
-  `map_events`, `ProofOfService` (proto + deterministic signature). 39/39 workspace tests.
-- **Block B (design delivered, not deployed)**: `docs/PHASE2_DESIGN.md` +
-  `contracts/AVIPDataService.sol` (reference skeleton). Deployment requires the final
-  GIP-0066 specification from The Graph Foundation.
+- **Block A (complete)**: `λ_neg` wired end-to-end, `vote_weight` weighting,
+  `andromeda-crypto` (Merkle + ed25519), Merkle batch root in `map_events`,
+  `ProofOfService` (proto + deterministic signature). **41/41 workspace tests** + **2
+  adversarial Merkle tests** (domain separation, CVE-2012-2459 padding).
+- **Block B (design, not deployed)**: `docs/PHASE2_DESIGN.md` +
+  `contracts/AVIPDataService.sol`. Deployment requires the final **GIP-0066**
+  specification from The Graph Foundation.
+- **Cross-language Merkle test**: fixtures generated in Rust
+  (`cargo run --example gen_merkle_fixtures`) validated in Solidity
+  (`forge test`) — 10 legitimate + 20 tampered cases.
 - **Block C (pending)**: testnet Horizon, external audit ($8,000), dispute simulation.
 
 ### Phase 3 — Horizon Pilot (weeks 9–12) ⏳ NOT STARTED
 
-- Testing with 2–3 selected Indexers, dispute flow validation, determinism audits,
-  Merkle aggregator decentralization.
+Testing with 2–3 selected Indexers, dispute flow validation, Merkle aggregator
+decentralization.
 
 ### Phase 4 — Production & Trust Index (month 4+) ⏳ NOT STARTED
 
-- Mainnet deployment, Andromeda Trust Index on The Graph Explorer.
+Mainnet deployment, Andromeda Trust Index on The Graph Explorer.
 
 ## Requirements
 
 - Substreams CLI v1.21+ (`~/.local/bin`)
 - `buf` CLI (required by `substreams build`)
 - Rust toolchain with the `wasm32-unknown-unknown` target
+- Foundry (`forge`) — only for the Solidity reference contracts and the cross-language test
 
-## Build
+## Build & Test
 
 ```bash
+# Rust workspace
+cargo build --workspace
+cargo test --workspace          # 41/41 tests (13 andromeda-crypto + 23 lib + 5 integration)
+
+# Substreams package
 cargo build --release --target wasm32-unknown-unknown
-substreams build      # validates manifest + protobufs + binary, generates .spkg
-substreams pack       # packages andromeda-substreams-horizon-v0.1.0.spkg
+substreams build                # validates manifest + protobufs + binary, generates .spkg
+substreams pack
+
+# Solidity (reference) + cross-language Merkle test
+forge build
+forge test                      # verifies Rust↔Solidity Merkle sync (test/fixtures/merkle.json)
+cargo run --example gen_merkle_fixtures   # regenerates the fixtures
 ```
+
+## Design docs
+
+- `docs/PHASE2_DESIGN.md` — Data Service design: contract, TAPv2 85/15 flow, Merkle
+  anchoring, GIP-0066 risks.
+- `docs/FASE1_REPORT.md` — Phase 1 end-to-end evidence (real blocks, scores).
+
+## Contract status
+
+`contracts/AVIPDataService.sol` is a **speculative reference design** (hypothetical
+Horizon base contracts per GIP-0066) — **NOT deployed to production** and not to be
+used as such. `contracts/MerkleVerifier.sol` holds the single source of truth for
+on-chain Merkle verification.
 
 ## Network note
 
@@ -75,4 +89,5 @@ Arbitrum Sepolia and any testnet path are not used: Substreams only reads events
 not send transactions, and the real Arbitrum DAO Governor does not exist on Sepolia. The
 `initialBlock: 72813216` in `substreams.yaml` corresponds to the day of the
 deploy/airdrop on Arbitrum One.
+
 

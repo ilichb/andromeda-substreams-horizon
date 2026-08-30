@@ -10,3 +10,7 @@ src/pb/
 # Artifact generado por `substreams build` (buf codegen)
 buf.gen.yaml
 
+# Foundry (Solidity) build/cache
+/out
+/cache
+
