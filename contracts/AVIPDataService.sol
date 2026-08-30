@@ -80,9 +80,9 @@ contract AVIPDataService is DataService, DataServicePausable, DataServiceFees {
         bytes32 hash = leaf;
         for (uint256 i = 0; i < proof.length; i++) {
             if (index % 2 == 0) {
-                hash = keccak256(abi.encodePacked(hash, proof[i]));
+                hash = keccak256(abi.encodePacked(bytes1(0x01), hash, proof[i]));
             } else {
-                hash = keccak256(abi.encodePacked(proof[i], hash));
+                hash = keccak256(abi.encodePacked(bytes1(0x01), proof[i], hash));
             }
             index /= 2;
         }

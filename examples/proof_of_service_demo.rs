@@ -121,7 +121,7 @@ fn main() {
 
     // 4) Prueba de inclusión de un score en la raíz
     let proof = generate_proof(&leaves, 1).expect("proof");
-    let included = merkle_verify(&root, &leaves[1], 1, &proof);
+    let included = merkle_verify(&root, &score_canonical(VOTER, &voter_score), 1, &proof, 2);
     println!("Prueba de inclusión del score del votante: {}", if included { "✅ INCLUIDO" } else { "❌ NO INCLUIDO" });
 
     // 5) Firma inválida con mensaje alterado

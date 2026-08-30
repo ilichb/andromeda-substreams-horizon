@@ -128,6 +128,12 @@ GIP-0066. Este diseño asume el modelo 85/15 del paper.
 | On-chain | `AVIPDataService.sol` (diseño, sección 3) |
 | Off-chain | serialización canónica del AVIPScore (a fijar: texto canónico de ejemplo en `proof_of_service_demo`) |
 
+> **Auditoría Merkle (2026-08-30) — CORREGIDO**: separación de dominio aplicada
+> (`leaf = keccak256(0x00||data)`, `node = keccak256(0x01||left||right)`) y padding
+> por **promoción de nodo impar** (fix CVE-2012-2459). `verify` ahora recibe el dato
+> bruto de la hoja + `num_leaves` (un hash de nodo interno jamás verifica como hoja).
+> Tests adversariales en `andromeda-crypto`.
+
 > **Pendiente de diseño**: la **serialización canónica definitiva** del AVIPScore
 > (hoja Merkle) debe fijarse en el diseño final para que Indexer y agregador coincidan
 > byte a byte. La de ejemplo (texto `wallet|total|technical|...`) está en
