@@ -156,17 +156,25 @@ impl ReputationEngine {
             t_days,
         ));
 
-        // 3. Ponderación con confidence (piso 70% garantiza scoring justo)
-        // NOTA de fidelidad: la versión TS llama `cSquare` a esta variable pero
-        // NO eleva al cuadrado nada (remanente de una versión anterior del motor).
-        // Mantenemos el comportamiento idéntico y el nombre honesto.
+        // 3. Ponderación con confidence AL CUADRADO — fórmula comprometida en la
+        // propuesta de mayo/2026 a The Graph Foundation:
+        //   TrustScore = (Σ w_d·S_d) · C_behaviour²
+        // NOTA (2026-08-30): el motor TS de referencia (y las versiones previas de
+        // este motor) NO elevaban al cuadrado — bug heredado del TS, igual que el
+        // decay antes de la sección 6.7. Se corrige aquí deliberadamente para ser
+        // fiel a la fórmula comprometida, aunque esto diverge del TS de referencia.
+        // EFECTO SECUNDARIO: el "piso" efectivo de la contribución de confianza baja
+        // de 70% a 49% (0.7² = 0.49), porque el cuadrado se aplica DESPUÉS del piso
+        // lineal 0.7 + 0.3·C. Si el piso de 70% era una garantía de diseño buscada,
+        // esto la reduce — decisión tomada conscientemente, no un descuido.
         let confidence_factor = Q::from_num(0.7) + Q::from_num(0.3) * behavioral_confidence;
+        let confidence_squared = confidence_factor * confidence_factor;
 
         let base_total = technical * Self::tech_weight()
             + governance * Self::gov_weight()
             + community * Self::com_weight();
 
-        let total = clamp_100(base_total * confidence_factor);
+        let total = clamp_100(base_total * confidence_squared);
 
         AVIPScore {
             total: round_2(total),

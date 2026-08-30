@@ -126,10 +126,18 @@ Ejecutable: `cargo run --example avip_demo`. El demo reconstruye los `CanonicalE
 
 | Wallet | Evaluación | total | technical | governance | community | confianza |
 |---|---|---|---|---|---|---|
-| proposer `0xf072…` | en el evento (t=0) | 16.10 | 25.00 | 20.00 | 10.00 | 0.2843 |
-| proposer `0xf072…` | hoy (~1,140 días) | **5.15** | 8.00 | 6.40 | 3.20 | 0.2843 |
-| votante `0x625021…` | en el evento (t=0) | 5.54 | 5.00 | 10.00 | 9.00 | 0.1948 |
-| votante `0x625021…` | hoy (~1,130 días, **λ_neg activo**) | **0.73** | 1.61 | **0.34** | **0.30** | 0.1948 |
+| proposer `0xf072…` | en el evento (t=0) | **12.64** | 25.00 | 20.00 | 10.00 | 0.2843 |
+| proposer `0xf072…` | hoy (~1,140 días) | **4.05** | 8.00 | 6.40 | 3.20 | 0.2843 |
+| votante `0x625021…` | en el evento (t=0) | **4.20** | 5.00 | 10.00 | 9.00 | 0.1948 |
+| votante `0x625021…` | hoy (~1,130 días, **λ_neg activo**) | **0.56** | 1.61 | **0.34** | **0.30** | 0.1948 |
+
+> **Fase 2 — corrección C² (2026-08-30, auditoría final):** el motor ahora aplica el
+> cuadrado del factor de confianza conductual: `total = base_total · C_behaviour²`
+> (fórmula comprometida del paper: `TrustScore = (Σ w_d·S_d) · C_behaviour²`). El motor
+> TS de referencia (y versiones previas de este motor) no elevaban al cuadrado — bug
+> heredado del TS, corregido deliberadamente. Efecto secundario documentado: el piso
+> efectivo de la confianza baja de 70% a 49% (0.7²). Valores anteriores: proposer
+> 16.10→5.15, votante 5.54→0.73.
 
 > **Fase 2 (Bloque A1+A2, 2026-08-28):** el votante real emitió un voto "against" de
 > ~5,350 ARB → el normalizer ahora pondera (`governance=10, community=9`, peso de 5,350

@@ -24,9 +24,10 @@ in Phase 2 Block A**.
 ### Phase 2 — AVIP Data Service (weeks 5–8) ✅ COMPLETE (Block A + Block B design); deployment blocked by GIP-0066
 
 - **Block A (complete)**: `λ_neg` wired end-to-end, `vote_weight` weighting,
-  `andromeda-crypto` (Merkle + ed25519), Merkle batch root in `map_events`,
-  `ProofOfService` (proto + deterministic signature). **41/41 workspace tests** + **2
-  adversarial Merkle tests** (domain separation, CVE-2012-2459 padding).
+  **C² applied** (audit fix: `total = base·confidence²`, diverging deliberately from the
+  reference TS bug), `andromeda-crypto` (Merkle + ed25519), Merkle batch root in
+  `map_events`, `ProofOfService` (proto + deterministic signature). **41/41 workspace
+  tests** + **2 adversarial Merkle tests** (domain separation, CVE-2012-2459 padding).
 - **Block B (design, not deployed)**: `docs/PHASE2_DESIGN.md` +
   `contracts/AVIPDataService.sol`. Deployment requires the final **GIP-0066**
   specification from The Graph Foundation.
@@ -81,6 +82,28 @@ cargo run --example gen_merkle_fixtures   # regenerates the fixtures
 Horizon base contracts per GIP-0066) — **NOT deployed to production** and not to be
 used as such. `contracts/MerkleVerifier.sol` holds the single source of truth for
 on-chain Merkle verification.
+
+## What's missing / Pending
+
+### Owner: Ilich / team (user-side tasks)
+- **Task 3** — Executive summary for The Graph Foundation (corrected claims: no native
+  slashing, no TAPv2 integration — both are *designs* pending implementation).
+- **Task 4** — Live demo (Substreams run + engine + Merkle proof + Solidity verification
+  + ed25519 ProofOfService) — 3–5 min video or runnable script.
+- **Task 5** — Indexer pilot prep: registration docs, deployment script (testnet), success
+  criteria, outreach to Indexers.
+
+### External dependencies (Block C)
+- Horizon testnet availability + final **GIP-0066** spec from The Graph Foundation.
+- Formal answer to the Core Grant proposal ($55K).
+- External security audit ($8K budgeted).
+
+### Repo / CI
+- **CI workflow not created yet** (pending approval per project rules): would run
+  `cargo test --workspace` + `forge test` on GitHub Actions.
+- Minor: the "2,906 votes" figure in reports refers to `VoteCast` events **detected via
+  RPC** for the first proposal; the `substreams run` demo processed specific blocks.
+
 
 ## Network note
 

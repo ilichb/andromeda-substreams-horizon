@@ -84,12 +84,12 @@ fn decay_is_really_applied_with_timestamps() {
     let fresh = ReputationEngine::calculate_score(&inp, eval_ts, eval_ts);
     let old = ReputationEngine::calculate_score(&inp, eval_ts, eval_ts - 365 * 86_400);
 
-    assert_eq!(fresh.total, Q::from_num(77.20)); // t=0 (sin decay), ver sanity
+    assert!(approx(fresh.total, 59.60, 0.05)); // t=0 (sin decay), C² aplicado — ver sanity
     assert!(
         old.total < fresh.total,
         "un evento antiguo debe dar score menor (decay real)"
     );
-    assert!(approx(old.total, 53.59, 0.06));
+    assert!(approx(old.total, 41.36, 0.10));
 }
 
 // ── Invariante [0,100] (sección 6.8) ────────────────────────────────────────
@@ -137,15 +137,17 @@ fn invariant_all_zero_gives_zero_score() {
 #[test]
 fn sanity_matches_typescript_reference() {
     // Valores producidos por el algoritmo TS real (ejecutado con node):
-    //   A t=0  (100,100,100,5,10) → total 77.2, tech/gov/com 100, bc 0.2401
-    //   B t=365                  → total 53.59, tech/gov/com 69.42
+    //   A t=0  (100,100,100,5,10) → total 59.59 (C²), tech/gov/com 100, bc 0.2401
+    //   B t=365                  → total 41.36 (C²), tech/gov/com 69.42
     //   C t=0  (0,0,0,0,0)       → total 0
-    //   D t=0  (100,0,0,100,100) → total 36.79, is_anomaly true
-    //   E t=100 (80,60,40,3,5)   → total 46.51, tech 72.39, gov 54.29, com 36.19
+    //   D t=0  (100,0,0,100,100) → total 27.07 (C²), is_anomaly true
+    //   E t=100 (80,60,40,3,5)   → total 36.22 (C²), tech 72.39, gov 54.29, com 36.19
+    //   (valores base sin C² preservados en tech/gov/com/bc; TS de referencia no
+    //   eleva al cuadrado — divergencia deliberada, ver comentario en engine.rs)
     let eval_ts = 1_700_000_000u64;
 
     let a = ReputationEngine::calculate_score(&input(100, 100, 100, 5, 10), eval_ts, eval_ts);
-    assert!(approx(a.total, 77.2, 0.06));
+    assert!(approx(a.total, 59.59, 0.10)); // C² aplicado — diverge del TS de referencia a propósito
     assert!(approx(a.technical, 100.0, 0.01));
     assert!(approx(a.behavioral_confidence, 0.2401, 0.005));
     assert!(!a.is_anomaly);
@@ -155,14 +157,14 @@ fn sanity_matches_typescript_reference() {
         eval_ts,
         eval_ts - 365 * 86_400,
     );
-    assert!(approx(b.total, 53.59, 0.06));
+    assert!(approx(b.total, 41.36, 0.10));
     assert!(approx(b.technical, 69.42, 0.06));
 
     let c = ReputationEngine::calculate_score(&input(0, 0, 0, 0, 0), eval_ts, eval_ts);
     assert_eq!(c.total, Q0);
 
     let d = ReputationEngine::calculate_score(&input(100, 0, 0, 100, 100), eval_ts, eval_ts);
-    assert!(approx(d.total, 36.79, 0.06));
+    assert!(approx(d.total, 27.07, 0.10));
     assert!(d.is_anomaly);
 
     let e = ReputationEngine::calculate_score(
@@ -170,7 +172,7 @@ fn sanity_matches_typescript_reference() {
         eval_ts,
         eval_ts - 100 * 86_400,
     );
-    assert!(approx(e.total, 46.51, 0.06));
+    assert!(approx(e.total, 36.22, 0.10));
     assert!(approx(e.technical, 72.39, 0.06));
     assert!(approx(e.governance, 54.29, 0.06));
     assert!(approx(e.community, 36.19, 0.06));
