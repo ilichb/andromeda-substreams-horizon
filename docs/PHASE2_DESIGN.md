@@ -134,6 +134,13 @@ GIP-0066. Este diseño asume el modelo 85/15 del paper.
 > bruto de la hoja + `num_leaves` (un hash de nodo interno jamás verifica como hoja).
 > Tests adversariales en `andromeda-crypto`.
 
+> **Verificación on-chain sincronizada (2026-08-30)**: `verifyProof` del contrato
+> ahora replica exactamente `andromeda_crypto::verify`: recibe **`numLeaves`** (para la
+> promoción de nodos impares), usa prefijo 0x01 en nodos internos y consume todo el
+> proof (`proofPos == proof.length`). **El `leaf` debe ser `keccak256(0x00 || datos)`
+> calculado por el Indexer** (Rust `andromeda_crypto::leaf()`); Solidity NO aplica el
+> prefijo 0x00 (responsabilidad off-chain del cliente/Indexer).
+
 > **Pendiente de diseño**: la **serialización canónica definitiva** del AVIPScore
 > (hoja Merkle) debe fijarse en el diseño final para que Indexer y agregador coincidan
 > byte a byte. La de ejemplo (texto `wallet|total|technical|...`) está en
