@@ -615,7 +615,7 @@
         "entropy_status": "insufficient",
         "behavioral_confidence": 0.5,
         "score": 55.21,
-        "data_status": "ok",
+        "data_status": "insufficient",
         "ignored": {
           "duplicate_ids": 0,
           "too_old": 0,
@@ -626,7 +626,7 @@
           "name": "avip-reference",
           "version": "1.0.0"
         },
-        "digest": "41f8c8cbc0afa153208ed2f661ca25617e52889441173e00f326714ce4b9ad38"
+        "digest": "8847016284e79b45b588304ea76bced90080d8ea3fd574d6fedbca431ec32b75"
       }
     }
   ]

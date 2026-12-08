@@ -268,7 +268,7 @@ pub fn evaluate(
         entropy_normalized: round_to(entropy_normalized, 6),
         behavioral_confidence: round_to(behavioral_confidence, 6),
         entropy_status,
-        data_status: if accepted.len() < config.min_events_for_entropy {
+        data_status: if entropy_status == EntropyStatus::Insufficient {
             "insufficient".to_string()
         } else {
             "ok".to_string()
