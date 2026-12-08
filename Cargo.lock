@@ -29,6 +29,7 @@ dependencies = [
  "prost 0.13.5",
  "prost-build 0.13.5",
  "prost-types 0.13.5",
+ "serde_json",
  "substrate-fixed",
  "substreams",
  "substreams-ethereum",

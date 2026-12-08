@@ -8,6 +8,7 @@
 pub mod engine;
 pub mod fixed_math;
 pub mod normalizer;
+pub mod spec;
 
 #[cfg(test)]
 mod tests;

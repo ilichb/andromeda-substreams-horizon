@@ -75,6 +75,7 @@ cargo run --example gen_merkle_fixtures   # regenerates the fixtures
 - `docs/PHASE2_DESIGN.md` — Data Service design: contract, TAPv2 85/15 flow, Merkle
   anchoring, GIP-0066 risks.
 - `docs/FASE1_REPORT.md` — Phase 1 end-to-end evidence (real blocks, scores).
+- `docs/AVIP_CONFORMANCE.md` — event-based reference vs the production aggregate engine.
 
 ## Contract status
 
