@@ -1,16 +1,16 @@
 {
-  "spec_version": "avip-1.0",
+  "spec_version": "avip-1.1",
   "cases": [
     {
       "name": "empty",
       "note": "no events: score 0, neutral confidence",
       "input": {
-        "spec_version": "avip-1.0",
+        "spec_version": "avip-1.1",
         "evaluation_time": 1700000000,
         "events": []
       },
       "expected": {
-        "spec_version": "avip-1.0",
+        "spec_version": "avip-1.1",
         "evaluation_time": 1700000000,
         "dimensions": {
           "technical": {
@@ -35,6 +35,7 @@
         "entropy_status": "insufficient",
         "behavioral_confidence": 0.5,
         "score": 0.0,
+        "data_status": "insufficient",
         "ignored": {
           "duplicate_ids": 0,
           "too_old": 0,
@@ -45,34 +46,34 @@
           "name": "avip-reference",
           "version": "1.0.0"
         },
-        "digest": "cdb492bb05e3ab51e7c8598058519c569d80d17b5977cbb3f33e4957cca47f20"
+        "digest": "437ae07809ab03cbe5893ae1867efa16951341594e7099a6e30926ffdde70945"
       }
     },
     {
       "name": "one_positive_technical",
       "note": "single positive event at T",
       "input": {
-        "spec_version": "avip-1.0",
+        "spec_version": "avip-1.1",
         "evaluation_time": 1700000000,
         "events": [
           {
             "id": "e1",
             "timestamp": 1700000000,
             "dimension": "technical",
-            "weight": 1.0,
+            "weight": 100.0,
             "confidence": 0.9,
             "valence": 1
           }
         ]
       },
       "expected": {
-        "spec_version": "avip-1.0",
+        "spec_version": "avip-1.1",
         "evaluation_time": 1700000000,
         "dimensions": {
           "technical": {
-            "positive_evidence": 0.81,
+            "positive_evidence": 81.0,
             "negative_penalty": 0.0,
-            "score": 13.94148
+            "score": 76.415094
           },
           "governance": {
             "positive_evidence": 0.0,
@@ -85,12 +86,13 @@
             "score": 0.0
           }
         },
-        "base_score": 6.97074,
+        "base_score": 38.207547,
         "entropy_bits": 0.0,
         "entropy_normalized": 0.0,
         "entropy_status": "insufficient",
         "behavioral_confidence": 0.5,
-        "score": 1.74,
+        "score": 27.6,
+        "data_status": "insufficient",
         "ignored": {
           "duplicate_ids": 0,
           "too_old": 0,
@@ -101,34 +103,34 @@
           "name": "avip-reference",
           "version": "1.0.0"
         },
-        "digest": "803dc4db1d98329377e8b229c428527d565ef931b0cdd5f3c4d51605fd887f61"
+        "digest": "7c9102bf7ea260883eef8f561526647135ed791d40c54b72391135ed45724a52"
       }
     },
     {
       "name": "one_positive_old",
       "note": "same event one year old",
       "input": {
-        "spec_version": "avip-1.0",
+        "spec_version": "avip-1.1",
         "evaluation_time": 1700000000,
         "events": [
           {
             "id": "e1",
             "timestamp": 1668464000,
             "dimension": "technical",
-            "weight": 1.0,
+            "weight": 100.0,
             "confidence": 0.9,
             "valence": 1
           }
         ]
       },
       "expected": {
-        "spec_version": "avip-1.0",
+        "spec_version": "avip-1.1",
         "evaluation_time": 1700000000,
         "dimensions": {
           "technical": {
-            "positive_evidence": 0.562299,
+            "positive_evidence": 56.229929,
             "negative_penalty": 0.0,
-            "score": 10.109116
+            "score": 69.223166
           },
           "governance": {
             "positive_evidence": 0.0,
@@ -141,12 +143,13 @@
             "score": 0.0
           }
         },
-        "base_score": 5.054558,
+        "base_score": 34.611583,
         "entropy_bits": 0.0,
         "entropy_normalized": 0.0,
         "entropy_status": "insufficient",
         "behavioral_confidence": 0.5,
-        "score": 1.26,
+        "score": 25.01,
+        "data_status": "insufficient",
         "ignored": {
           "duplicate_ids": 0,
           "too_old": 0,
@@ -157,21 +160,21 @@
           "name": "avip-reference",
           "version": "1.0.0"
         },
-        "digest": "d46291f66357e1bc0f5d88f32ad150fe7015e5c3648349c6409fadce3aca4538"
+        "digest": "889aa2f0c3a7182c614eb7f021e04b16a669202a83cd966ffb2a2d08e2cfd007"
       }
     },
     {
       "name": "positive_and_negative",
       "note": "negative penalty at the same age",
       "input": {
-        "spec_version": "avip-1.0",
+        "spec_version": "avip-1.1",
         "evaluation_time": 1700000000,
         "events": [
           {
             "id": "p1",
             "timestamp": 1700000000,
             "dimension": "technical",
-            "weight": 1.0,
+            "weight": 100.0,
             "confidence": 0.9,
             "valence": 1
           },
@@ -179,20 +182,20 @@
             "id": "n1",
             "timestamp": 1700000000,
             "dimension": "technical",
-            "weight": 1.0,
+            "weight": 100.0,
             "confidence": 0.9,
             "valence": -1
           }
         ]
       },
       "expected": {
-        "spec_version": "avip-1.0",
+        "spec_version": "avip-1.1",
         "evaluation_time": 1700000000,
         "dimensions": {
           "technical": {
-            "positive_evidence": 0.81,
-            "negative_penalty": 0.81,
-            "score": 9.298644
+            "positive_evidence": 81.0,
+            "negative_penalty": 81.0,
+            "score": 0.0
           },
           "governance": {
             "positive_evidence": 0.0,
@@ -205,12 +208,13 @@
             "score": 0.0
           }
         },
-        "base_score": 4.649322,
+        "base_score": 0.0,
         "entropy_bits": 0.0,
         "entropy_normalized": 0.0,
         "entropy_status": "insufficient",
         "behavioral_confidence": 0.5,
-        "score": 1.16,
+        "score": 0.0,
+        "data_status": "insufficient",
         "ignored": {
           "duplicate_ids": 0,
           "too_old": 0,
@@ -221,21 +225,21 @@
           "name": "avip-reference",
           "version": "1.0.0"
         },
-        "digest": "0b33e6652aaa90d0bf92ee68d83b3d9a1495b612d0126006383e01a2225c3c0c"
+        "digest": "50e9bb47f6906d826b0ffaaf46d9fdea866a2d087910f1ab9b236e2fa1890d3f"
       }
     },
     {
       "name": "duplicate_id",
       "note": "duplicate id is counted once",
       "input": {
-        "spec_version": "avip-1.0",
+        "spec_version": "avip-1.1",
         "evaluation_time": 1700000000,
         "events": [
           {
             "id": "e1",
             "timestamp": 1700000000,
             "dimension": "technical",
-            "weight": 1.0,
+            "weight": 100.0,
             "confidence": 0.9,
             "valence": 1
           },
@@ -243,20 +247,20 @@
             "id": "e1",
             "timestamp": 1700000000,
             "dimension": "technical",
-            "weight": 1.0,
+            "weight": 100.0,
             "confidence": 0.9,
             "valence": 1
           }
         ]
       },
       "expected": {
-        "spec_version": "avip-1.0",
+        "spec_version": "avip-1.1",
         "evaluation_time": 1700000000,
         "dimensions": {
           "technical": {
-            "positive_evidence": 0.81,
+            "positive_evidence": 81.0,
             "negative_penalty": 0.0,
-            "score": 13.94148
+            "score": 76.415094
           },
           "governance": {
             "positive_evidence": 0.0,
@@ -269,12 +273,13 @@
             "score": 0.0
           }
         },
-        "base_score": 6.97074,
+        "base_score": 38.207547,
         "entropy_bits": 0.0,
         "entropy_normalized": 0.0,
         "entropy_status": "insufficient",
         "behavioral_confidence": 0.5,
-        "score": 1.74,
+        "score": 27.6,
+        "data_status": "insufficient",
         "ignored": {
           "duplicate_ids": 1,
           "too_old": 0,
@@ -285,28 +290,28 @@
           "name": "avip-reference",
           "version": "1.0.0"
         },
-        "digest": "3fae3190036a18a19b097ba2b1b7a9149776041b394f7080564b419af94198c0"
+        "digest": "c9c4a55362dc152b2ee0a28c0f168ffa0998e5820b23ba2c721ae6a7e10c5d4d"
       }
     },
     {
       "name": "unknown_dimension",
       "note": "unknown dimension is ignored",
       "input": {
-        "spec_version": "avip-1.0",
+        "spec_version": "avip-1.1",
         "evaluation_time": 1700000000,
         "events": [
           {
             "id": "e1",
             "timestamp": 1700000000,
             "dimension": "social",
-            "weight": 1.0,
+            "weight": 100.0,
             "confidence": 0.9,
             "valence": 1
           }
         ]
       },
       "expected": {
-        "spec_version": "avip-1.0",
+        "spec_version": "avip-1.1",
         "evaluation_time": 1700000000,
         "dimensions": {
           "technical": {
@@ -331,6 +336,7 @@
         "entropy_status": "insufficient",
         "behavioral_confidence": 0.5,
         "score": 0.0,
+        "data_status": "insufficient",
         "ignored": {
           "duplicate_ids": 0,
           "too_old": 0,
@@ -341,21 +347,21 @@
           "name": "avip-reference",
           "version": "1.0.0"
         },
-        "digest": "96d9aba7a9c14b5fc662fb06ac2bc395ee8714df5c2aa6f4aa2952a7c9812183"
+        "digest": "01d3d727466ab20d15e6401316f8f0efba656cb997b4e66b6e39cdbd264c72d7"
       }
     },
     {
       "name": "too_old",
       "note": "event older than max_age_days is ignored",
       "input": {
-        "spec_version": "avip-1.0",
+        "spec_version": "avip-1.1",
         "evaluation_time": 1700000000,
         "events": [
           {
             "id": "e1",
             "timestamp": 1665440000,
             "dimension": "technical",
-            "weight": 1.0,
+            "weight": 100.0,
             "confidence": 0.9,
             "valence": 1
           }
@@ -365,7 +371,7 @@
         }
       },
       "expected": {
-        "spec_version": "avip-1.0",
+        "spec_version": "avip-1.1",
         "evaluation_time": 1700000000,
         "dimensions": {
           "technical": {
@@ -390,6 +396,7 @@
         "entropy_status": "insufficient",
         "behavioral_confidence": 0.5,
         "score": 0.0,
+        "data_status": "insufficient",
         "ignored": {
           "duplicate_ids": 0,
           "too_old": 1,
@@ -400,21 +407,21 @@
           "name": "avip-reference",
           "version": "1.0.0"
         },
-        "digest": "c81de4923ab7e82002b72163360ecd5628167066f4e7aae95f546aff34142b61"
+        "digest": "42dced057c688c692b313cea836c30ad2b2358ac1fb6f31848acd1d322cc8eb4"
       }
     },
     {
       "name": "regular_intervals",
       "note": "three regular daily events",
       "input": {
-        "spec_version": "avip-1.0",
+        "spec_version": "avip-1.1",
         "evaluation_time": 1700000000,
         "events": [
           {
             "id": "e1",
             "timestamp": 1699740800,
             "dimension": "technical",
-            "weight": 1.0,
+            "weight": 100.0,
             "confidence": 0.9,
             "valence": 1
           },
@@ -422,7 +429,7 @@
             "id": "e2",
             "timestamp": 1699827200,
             "dimension": "technical",
-            "weight": 1.0,
+            "weight": 100.0,
             "confidence": 0.9,
             "valence": 1
           },
@@ -430,20 +437,20 @@
             "id": "e3",
             "timestamp": 1699913600,
             "dimension": "technical",
-            "weight": 1.0,
+            "weight": 100.0,
             "confidence": 0.9,
             "valence": 1
           }
         ]
       },
       "expected": {
-        "spec_version": "avip-1.0",
+        "spec_version": "avip-1.1",
         "evaluation_time": 1700000000,
         "dimensions": {
           "technical": {
-            "positive_evidence": 2.425146,
+            "positive_evidence": 242.514567,
             "negative_penalty": 0.0,
-            "score": 32.661254
+            "score": 90.654714
           },
           "governance": {
             "positive_evidence": 0.0,
@@ -456,12 +463,13 @@
             "score": 0.0
           }
         },
-        "base_score": 16.330627,
+        "base_score": 45.327357,
         "entropy_bits": 3.46772,
         "entropy_normalized": 0.967296,
         "entropy_status": "ok",
         "behavioral_confidence": 0.711337,
-        "score": 8.26,
+        "score": 37.82,
+        "data_status": "ok",
         "ignored": {
           "duplicate_ids": 0,
           "too_old": 0,
@@ -472,21 +480,21 @@
           "name": "avip-reference",
           "version": "1.0.0"
         },
-        "digest": "b327af65aed59737085444a45030ec92d7c92b006a3fbaafa06e93cdb524ba0e"
+        "digest": "2c5f80d23f7f742f9288e8ef810d0e972bb3250ad6ada5a78d72463ff1084143"
       }
     },
     {
       "name": "irregular_intervals",
       "note": "three irregular events",
       "input": {
-        "spec_version": "avip-1.0",
+        "spec_version": "avip-1.1",
         "evaluation_time": 1700000000,
         "events": [
           {
             "id": "e1",
             "timestamp": 1699136000,
             "dimension": "technical",
-            "weight": 1.0,
+            "weight": 100.0,
             "confidence": 0.9,
             "valence": 1
           },
@@ -494,7 +502,7 @@
             "id": "e2",
             "timestamp": 1699222400,
             "dimension": "technical",
-            "weight": 1.0,
+            "weight": 100.0,
             "confidence": 0.9,
             "valence": 1
           },
@@ -502,20 +510,20 @@
             "id": "e3",
             "timestamp": 1699913600,
             "dimension": "technical",
-            "weight": 1.0,
+            "weight": 100.0,
             "confidence": 0.9,
             "valence": 1
           }
         ]
       },
       "expected": {
-        "spec_version": "avip-1.0",
+        "spec_version": "avip-1.1",
         "evaluation_time": 1700000000,
         "dimensions": {
           "technical": {
-            "positive_evidence": 2.413873,
+            "positive_evidence": 241.387348,
             "negative_penalty": 0.0,
-            "score": 32.558871
+            "score": 90.61517
           },
           "governance": {
             "positive_evidence": 0.0,
@@ -528,12 +536,13 @@
             "score": 0.0
           }
         },
-        "base_score": 16.279435,
+        "base_score": 45.307585,
         "entropy_bits": 3.521641,
         "entropy_normalized": 0.982337,
         "entropy_status": "ok",
         "behavioral_confidence": 0.720514,
-        "score": 8.45,
+        "score": 38.03,
+        "data_status": "ok",
         "ignored": {
           "duplicate_ids": 0,
           "too_old": 0,
@@ -544,21 +553,21 @@
           "name": "avip-reference",
           "version": "1.0.0"
         },
-        "digest": "600c33360c448bc1515bf552b9b500b511c7c11ad30144a78566ce426e22ef9c"
+        "digest": "f19979f605e6c03997db19add6aa8eaf6cb767ee84987da73b36945cab4a8e81"
       }
     },
     {
       "name": "multi_dimension",
       "note": "technical + governance + community",
       "input": {
-        "spec_version": "avip-1.0",
+        "spec_version": "avip-1.1",
         "evaluation_time": 1700000000,
         "events": [
           {
             "id": "t1",
             "timestamp": 1700000000,
             "dimension": "technical",
-            "weight": 1.0,
+            "weight": 100.0,
             "confidence": 0.9,
             "valence": 1
           },
@@ -566,7 +575,7 @@
             "id": "g1",
             "timestamp": 1700000000,
             "dimension": "governance",
-            "weight": 1.0,
+            "weight": 100.0,
             "confidence": 0.9,
             "valence": 1
           },
@@ -574,38 +583,39 @@
             "id": "c1",
             "timestamp": 1700000000,
             "dimension": "community",
-            "weight": 1.0,
+            "weight": 100.0,
             "confidence": 0.9,
             "valence": 1
           }
         ]
       },
       "expected": {
-        "spec_version": "avip-1.0",
+        "spec_version": "avip-1.1",
         "evaluation_time": 1700000000,
         "dimensions": {
           "technical": {
-            "positive_evidence": 0.81,
+            "positive_evidence": 81.0,
             "negative_penalty": 0.0,
-            "score": 13.94148
+            "score": 76.415094
           },
           "governance": {
-            "positive_evidence": 0.81,
+            "positive_evidence": 81.0,
             "negative_penalty": 0.0,
-            "score": 13.94148
+            "score": 76.415094
           },
           "community": {
-            "positive_evidence": 0.81,
+            "positive_evidence": 81.0,
             "negative_penalty": 0.0,
-            "score": 13.94148
+            "score": 76.415094
           }
         },
-        "base_score": 13.94148,
+        "base_score": 76.415094,
         "entropy_bits": 0.0,
         "entropy_normalized": 0.0,
         "entropy_status": "insufficient",
         "behavioral_confidence": 0.5,
-        "score": 3.49,
+        "score": 55.21,
+        "data_status": "ok",
         "ignored": {
           "duplicate_ids": 0,
           "too_old": 0,
@@ -616,7 +626,7 @@
           "name": "avip-reference",
           "version": "1.0.0"
         },
-        "digest": "c03fb3b0729a8079a37dd8de3972c5b0a453ad4739ecc8a7452f72125ea92d37"
+        "digest": "41f8c8cbc0afa153208ed2f661ca25617e52889441173e00f326714ce4b9ad38"
       }
     }
   ]

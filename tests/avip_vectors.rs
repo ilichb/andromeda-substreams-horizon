@@ -29,9 +29,6 @@ fn parse_config(value: Option<&Value>) -> Config {
     if let Some(v) = value.get("saturation_k").and_then(Value::as_f64) {
         config.saturation_k = v;
     }
-    if let Some(v) = value.get("penalty_mu").and_then(Value::as_f64) {
-        config.penalty_mu = v;
-    }
     if let Some(v) = value.get("confidence_gamma").and_then(Value::as_f64) {
         config.confidence_gamma = v;
     }

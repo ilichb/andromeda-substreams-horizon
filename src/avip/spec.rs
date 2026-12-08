@@ -24,7 +24,6 @@ pub struct Config {
     pub lambda_neg: f64,
     pub max_age_days: f64,
     pub saturation_k: f64,
-    pub penalty_mu: f64,
     pub confidence_gamma: f64,
     pub entropy_bins: usize,
     pub min_events_for_entropy: usize,
@@ -41,8 +40,7 @@ impl Default for Config {
             lambda_pos: 0.001,
             lambda_neg: 0.003,
             max_age_days: 3650.0,
-            saturation_k: 5.0,
-            penalty_mu: 0.5,
+            saturation_k: 25.0,
             confidence_gamma: 2.0,
             entropy_bins: 12,
             min_events_for_entropy: 3,
@@ -89,6 +87,7 @@ pub struct Evaluation {
     pub entropy_normalized: f64,
     pub behavioral_confidence: f64,
     pub entropy_status: EntropyStatus,
+    pub data_status: String,
     pub accepted_events: usize,
     pub ignored: Ignored,
 }
@@ -233,20 +232,18 @@ pub fn evaluate(
                 penalty += contribution;
             }
         }
-        let raw = if positive == 0.0 {
+        let net = (positive - penalty).max(0.0);
+        let raw = if net == 0.0 {
             0.0
         } else {
-            100.0 * positive / (config.saturation_k + positive)
+            100.0 * net / (config.saturation_k + net)
         };
         dimensions.insert(
             dimension.clone(),
             DimensionResult {
                 positive_evidence: round_to(positive, 6),
                 negative_penalty: round_to(penalty, 6),
-                score: round_to(
-                    (raw * (-config.penalty_mu * penalty).exp()).clamp(0.0, 100.0),
-                    6,
-                ),
+                score: round_to(raw.clamp(0.0, 100.0), 6),
             },
         );
     }
@@ -260,7 +257,8 @@ pub fn evaluate(
             weight * dimensions.get(dimension).map(|d| d.score).unwrap_or(0.0)
         })
         .sum();
-    let score = (base_score * behavioral_confidence.powi(2)).clamp(0.0, 100.0);
+    let confidence_factor = 0.7 + 0.3 * behavioral_confidence;
+    let score = (base_score * confidence_factor.powi(2)).clamp(0.0, 100.0);
 
     Ok(Evaluation {
         score: round_to(score, 2),
@@ -270,6 +268,11 @@ pub fn evaluate(
         entropy_normalized: round_to(entropy_normalized, 6),
         behavioral_confidence: round_to(behavioral_confidence, 6),
         entropy_status,
+        data_status: if accepted.len() < config.min_events_for_entropy {
+            "insufficient".to_string()
+        } else {
+            "ok".to_string()
+        },
         accepted_events: accepted.len(),
         ignored,
     })
